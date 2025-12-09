@@ -1,0 +1,105 @@
+import sqlite3
+
+class Database:
+	"""
+	creates the two tables needed and the entire database
+	"""
+	def __init__(self,db_name:str):
+
+		self.conn = sqlite3.connect(db_name)
+		self.cursor = self.conn.cursor()
+
+		self.create_tables()
+
+		self.inventory = Table(self.cursor,'inventory')
+		self.transactions = Table(self.cursor,'transactions')
+		self.montlyR = Table(self.cursor,'montly_reports')
+
+	def create_tables(self):
+		self.cursor.execute("""CREATE TABLE	IF NOT EXISTS inventory(
+					product_id TEXT,
+					model TEXT,
+					part_name TEXT,
+					quantity INTEGER,
+					cost REAL,
+					price REAL
+					  )""")
+		
+		self.cursor.execute("""CREATE TABLE	IF NOT EXISTS transactions(
+					year INTEGER,
+					month INTEGER,
+					week INTEGER,
+					product_id TEXT,
+					quantity REAl,
+					type TEXT
+					  )""")
+		
+		self.cursor.execute("""CREATE TABLE IF NOT EXISTS montly_reports(
+					year INTEGER,
+					month INTEGER,
+					gross_sales REAL,
+					expenses REAL,
+					net_sales REAL,
+					reveneu REAL,
+					inventory_value REAL
+					  )""")
+		
+		self.conn.commit()
+
+	def save(self):
+		self.conn.commit()
+
+class Table:
+	def __init__(self,Cursor,table_name:str):
+		self.cursor = Cursor
+		self.name = table_name
+
+	def add_entry(self,entry:tuple):
+		self.cursor.execute(f"INSERT INTO {self.name} VALUES {str(entry)}")
+		
+	def quantity(self, product_id:str, type:str):
+		"""
+		only for inventory.db
+		type has to be 'add' or 'sub'
+		"""
+		if self.name == 'inventory':
+			if type == 'add': modifier = 1
+			elif type == 'sub' : modifier = -1
+
+			self.cursor.execute(f"UPDATE {self.name} SET quantity = quantity + {modifier} WHERE product_id = '{product_id}'")
+		else:
+			print(f'this function does not apply to {self.name}.db')
+
+	def modify(self, product_id:str, type:str, new_value:float):
+		"""
+		only for inventory.db
+		type has to be 'cost' or 'price'
+		"""
+		if self.name == 'inventory':
+			self.cursor.execute(f"UPDATE {self.name} SET {type} = {new_value} WHERE product_id = '{product_id}'")
+		else:
+			print(f'this function does not apply to {self.name}.db')
+
+	def fetch_product(self, product_id:str)->tuple:
+		self.cursor.execute(f"SELECT * FROM {self.name} WHERE product_id = '{product_id}'")
+		item = self.cursor.fetchall()
+		return item
+	
+	def fetch_parameter(self, **kwargs)->list:
+		values = []
+		parameters = []
+
+		if kwargs:
+			for parameter, value in kwargs.items():
+				parameters.append(f"{parameter} = ?")
+				values.append(value)
+
+		self.cursor.execute(f"SELECT * FROM {self.name}"+" WHERE "+" AND ".join(parameters),tuple(values))
+
+		items = self.cursor.fetchall()
+		return items
+
+	def fetch_all(self)->list:
+			self.cursor.execute(f"SELECT * FROM {self.name}")
+			items = self.cursor.fetchall()
+			return items
