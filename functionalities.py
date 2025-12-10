@@ -10,7 +10,14 @@ class Report_creator:
     def __init__(self,database:Database):
         self.db = database
 
-    def month_stats(self,month_:int, year_:int):
+    def month_stats(self,month_:int, year_:int)->tuple:
+        """
+        generates report for the month including gross sales revenue and inventory value,
+        upload report into database for future reference
+        
+        :type month_: int
+        :type year_: int
+        """
         transactions = self.db.transactions.fetch_parameter(month=month_,year=year_)
         inventory = self.db.inventory.fetch_all()
         gross_sales = 0 
@@ -46,7 +53,44 @@ class Report_creator:
         revenue = gross_sales - expenses
 
         self.db.montlyR.add_entry((year_,month_,gross_sales,expenses,net_sales,revenue,inventory_value))
+        self.db.save()
 
         return gross_sales, expenses, net_sales, salaries, inventory_value, revenue
+    
+    def flash_report(self,**kwargs)->tuple:
+        """
+        generate a sales report for the specified range
 
+        :param kwargs: year, month, week or just 'all'
+        """
+        if kwargs == 'all':
+            transactions = self.db.transactions.fetch_all()
+        else:
+            transactions = self.db.transactions.fetch_parameter(kwargs)
 
+        sales = 0
+        expenses = 0
+
+        for item in transactions:
+            if item[5] == 'sell':
+                item_info = self.db.inventory.fetch_product(item[3])
+                sales += item_info[5]
+            elif item[5] == 'buy':
+                item_info = self.db.inventory.fetch_product(item[3])
+                expenses += item_info[4]
+
+        #top 3
+        item_ids = {item[3] for item in transactions}
+        item_dict = {}
+
+        for id in item_ids:
+            item_dict[id] = 0 
+
+        for id in item_ids:
+            for item in transactions:
+                if item[3] == id and item[5] == 'sell': 
+                    item_dict[id] += item[4]
+
+        sorted_dicted = dict(sorted(item_dict.items(),key=lambda item: item[1], reverse=True))
+
+        return sales, expenses, sorted_dicted

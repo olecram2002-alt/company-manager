@@ -47,20 +47,35 @@ class Database:
 		self.conn.commit()
 
 	def save(self):
+		"""
+		save the work done
+		
+		"""
 		self.conn.commit()
 
 class Table:
-	def __init__(self,Cursor,table_name:str):
-		self.cursor = Cursor
+	def __init__(self,cursor,table_name:str):
+		self.cursor = cursor
 		self.name = table_name
 
 	def add_entry(self,entry:tuple):
+		"""
+		add an entry to any table
+		
+		:param entry: change depending on the specific table is going
+		:type entry: tuple
+		"""
 		self.cursor.execute(f"INSERT INTO {self.name} VALUES {str(entry)}")
 		
 	def quantity(self, product_id:str, type:str):
 		"""
-		only for inventory.db
-		type has to be 'add' or 'sub'
+		add or substract one existence of the product to the inventory
+		
+		:param self: Description
+		:param product_id: Description
+		:type product_id: str
+		:param type: Description
+		:type type: str
 		"""
 		if self.name == 'inventory':
 			if type == 'add': modifier = 1
