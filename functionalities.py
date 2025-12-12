@@ -8,6 +8,7 @@ class App_manager:
         self.report = Report_creator(self.db)
 
     def lookup_button(self, app, product_id):
+        print(app.root.winfo_rgb(product_id['fg']))
         if product_id['fg'] != 'grey':
             id = product_id.get()
 
@@ -40,13 +41,10 @@ class App_manager:
         popup.destroy()
         app.fill_inventory_table(self.db.inventory.fetch_all())
         app.status_var.set(f'Item {id} fue agregado al inventario exitosamente')
-#finish fixing this
-    def modify_inventry_button(self, app, price_entry, cost_entry, quantity_entry):
-        item = app.tree_inv.selection()
-        price = price_entry.get()
-        cost = cost_entry.get()
-        quantity = quantity_entry.get()
 
+    def modify_inventry_button(self, app, price_entry, cost_entry, quantity_entry):
+
+        item = app.tree_inv.selection()
         check_placeholder = False
         parameters = [price_entry,cost_entry,quantity_entry]
 
@@ -57,23 +55,27 @@ class App_manager:
             app.status_var.set('Solo se puede modificar un item a la vez')
             return
         for parameter in parameters:
-            if parameter != '':
+            if app.root.winfo_rgb(parameter['fg']) == app.root.winfo_rgb('black'):
                 if check_placeholder:
                     app.status_var.set('Solo se puede modificar un parametro a la vez')
                     return
                 else: check_placeholder = True
+
+        price = price_entry.get()
+        cost = cost_entry.get()
+        quantity = quantity_entry.get()
         
         product_id = item[0]
 
-        if cost != '':
+        if app.root.winfo_rgb(cost_entry['fg']) == app.root.winfo_rgb('black'):
             self.db.inventory.modify(product_id,'cost',float(cost))
             app.status_var.set(f'Item {product_id} ahora tiene un costo de :{cost}')
 
-        elif price != '':
+        elif app.root.winfo_rgb(price_entry['fg']) == app.root.winfo_rgb('black'):
             self.db.inventory.modify(product_id,'price',float(price))
             app.status_var.set(f'Item {product_id} ahora tiene un precio de :{price}')
 
-        elif quantity != '':
+        elif app.root.winfo_rgb(quantity_entry['fg']) == app.root.winfo_rgb('black'):
             self.db.inventory.modify(product_id,'quantity',int(quantity))
             app.status_var.set(f'Item {product_id} ahora tiene {quantity} existencias')
 

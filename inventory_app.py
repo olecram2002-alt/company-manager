@@ -237,5 +237,5 @@ class GhostEntry(tk.Entry):
         if self.get() == '':
             self.put_placeholder()
 
-
-App('debug_db')
+if __name__ == '__main__':
+    App('debug_db')
