@@ -1,10 +1,88 @@
-from database_func import *
+from database_func import Database
+import tkinter as tk
+from tkinter import ttk
 
-class Manager:
-    def __init__(self):
-        self.db = Database('main_db')
-
+class App_manager:
+    def __init__(self,database_name):
+        self.db = Database(database_name)
         self.report = Report_creator(self.db)
+
+    def lookup_button(self, app, product_id):
+        id = product_id.get()
+
+        app.fill_inventory_table(self.db.inventory.fetch_product(str(id)))
+
+    def add_inventory_entry_button(self, app, popup, id_e, model_e, part_e, quantity_e, cost_e, price_e):
+        id = id_e.get()
+        model = model_e.get()
+        part = part_e.get()
+        quantity = quantity_e.get()
+        cost = cost_e.get()
+        price = price_e.get()
+
+        check = [id,model,part,quantity,cost,price]
+
+        entries = self.db.inventory.fetch_all()
+
+        for entry in entries:
+            if entry[0] == id:
+                app.status_var.set(f'Item {id} ya existe en el inventario')
+                return
+            
+        for item in check:
+            if item == '':
+                app.status_var.set('Todas las casillas deben de ser llenadas')
+                return
+            
+        self.db.inventory.add_entry((str(id),str(model),str(part),int(quantity),float(cost),float(price)))
+        self.db.save()
+        popup.destroy()
+        app.fill_inventory_table(self.db.inventory.fetch_all())
+        app.status_var.set(f'Item {id} fue agregado al inventario exitosamente')
+
+    def modify_inventry_button(self, app, price_entry, cost_entry):
+        item = app.tree_inv.selection()
+        price = price_entry.get()
+        cost = cost_entry.get()
+
+        if not item:
+            app.status_var.set('No hay ningun item selectionado')
+            return
+        elif len(item) > 1:
+            app.status_var.set('Solo se puede modificar un item a la vez')
+            return
+        elif price != '' and cost != '':
+            app.status_var.set('modifique un parametro a la vez')
+            return
+        
+        product_id = item[0]
+
+        if price == '' or price == '0':
+            self.db.inventory.modify(product_id,'cost',float(cost))
+            app.status_var.set(f'Item {product_id} ahora tiene un costo de :{cost}')
+
+        elif cost == '' or cost =='0':
+            self.db.inventory.modify(product_id,'price',float(price))
+            app.status_var.set(f'Item {product_id} ahora tiene un precio de :{price}')
+
+        self.db.save()
+        app.fill_inventory_table(self.db.inventory.fetch_all())
+
+    def delate_entry_button(self, tree_widget, status_var):
+        item = tree_widget.selection()
+
+        if not item:
+            status_var.set('No hay ningun item selectionado')
+            return
+
+        product_id = item[0]
+
+        self.db.inventory.delate_entry(product_id)
+        self.db.save()
+        status_var.set(f'item {product_id} fue eliminado correctamente')
+
+        tree_widget.delete(product_id)
+
 
 class Report_creator:
     def __init__(self,database:Database):

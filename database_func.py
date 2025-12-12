@@ -67,6 +67,14 @@ class Table:
 		"""
 		self.cursor.execute(f"INSERT INTO {self.name} VALUES {str(entry)}")
 		
+	def delate_entry(self,id):
+		"""
+		delates an entry
+		
+		:param id: item id 
+		"""
+		self.cursor.execute(f'DELETE FROM {self.name} WHERE product_id = ?',(id,))
+
 	def quantity(self, product_id:str, type:str):
 		"""
 		add or substract one existence of the product to the inventory
