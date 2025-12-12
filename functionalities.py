@@ -8,7 +8,8 @@ class App_manager:
         self.report = Report_creator(self.db)
 
     def lookup_button(self, app, product_id):
-        id = product_id.get()
+        if product_id['fg'] != 'grey':
+            id = product_id.get()
 
         app.fill_inventory_table(self.db.inventory.fetch_product(str(id)))
 
@@ -39,11 +40,15 @@ class App_manager:
         popup.destroy()
         app.fill_inventory_table(self.db.inventory.fetch_all())
         app.status_var.set(f'Item {id} fue agregado al inventario exitosamente')
-
-    def modify_inventry_button(self, app, price_entry, cost_entry):
+#finish fixing this
+    def modify_inventry_button(self, app, price_entry, cost_entry, quantity_entry):
         item = app.tree_inv.selection()
         price = price_entry.get()
         cost = cost_entry.get()
+        quantity = quantity_entry.get()
+
+        check_placeholder = False
+        parameters = [price_entry,cost_entry,quantity_entry]
 
         if not item:
             app.status_var.set('No hay ningun item selectionado')
@@ -51,19 +56,26 @@ class App_manager:
         elif len(item) > 1:
             app.status_var.set('Solo se puede modificar un item a la vez')
             return
-        elif price != '' and cost != '':
-            app.status_var.set('modifique un parametro a la vez')
-            return
+        for parameter in parameters:
+            if parameter != '':
+                if check_placeholder:
+                    app.status_var.set('Solo se puede modificar un parametro a la vez')
+                    return
+                else: check_placeholder = True
         
         product_id = item[0]
 
-        if price == '' or price == '0':
+        if cost != '':
             self.db.inventory.modify(product_id,'cost',float(cost))
             app.status_var.set(f'Item {product_id} ahora tiene un costo de :{cost}')
 
-        elif cost == '' or cost =='0':
+        elif price != '':
             self.db.inventory.modify(product_id,'price',float(price))
             app.status_var.set(f'Item {product_id} ahora tiene un precio de :{price}')
+
+        elif quantity != '':
+            self.db.inventory.modify(product_id,'quantity',int(quantity))
+            app.status_var.set(f'Item {product_id} ahora tiene {quantity} existencias')
 
         self.db.save()
         app.fill_inventory_table(self.db.inventory.fetch_all())

@@ -78,7 +78,7 @@ class App:
                                      command=self.new_entry_popup)
         new_entry_button.grid(row=0, column=0, padx=(10,5), pady=5, sticky='ew')
 
-        lookup_entry = tk.Entry(lookup_frame, font=('Arial',20))
+        lookup_entry = GhostEntry(lookup_frame, placeholder='ID', font=('Arial',20))
         lookup_entry.grid(row=0, column=1, padx=(900,5), pady=5, sticky='ew')
 
         lookup_button = tk.Button(lookup_frame,
@@ -124,24 +124,28 @@ class App:
         bottom_frame.grid_columnconfigure(1,weight=1)
         bottom_frame.grid_columnconfigure(2,weight=1)
         bottom_frame.grid_columnconfigure(3,weight=1)
+        bottom_frame.grid_columnconfigure(4,weight=1)
 
-        price_entry = tk.Entry(bottom_frame, font=('Arial',50))
-        price_entry.grid(row=0, column=1, padx=(10,5), pady=5, sticky='ew')
+        quantity_entry = GhostEntry(bottom_frame, placeholder='existencias', font=('Arial',30))
+        quantity_entry.grid(row=0, column=0, padx=(10,5), pady=5, sticky='ew')
 
-        cost_entry = tk.Entry(bottom_frame, font=('Arial',50))
-        cost_entry.grid(row=0, column=0, padx=5, pady=5, sticky='ew')
+        price_entry = GhostEntry(bottom_frame, placeholder='precio', font=('Arial',30))
+        price_entry.grid(row=0, column=2, padx=5, pady=5, sticky='ew')
+
+        cost_entry = GhostEntry(bottom_frame, placeholder='costo', font=('Arial',30))
+        cost_entry.grid(row=0, column=1, padx=5, pady=5, sticky='ew')
 
         modify_button = tk.Button(bottom_frame,
                                   text='Modificar', font=('Arial',20),
                                   #modify function call
-                                  command=partial(self.app_m.modify_inventry_button,self, price_entry, cost_entry))
-        modify_button.grid(row=0, column=2, padx=5, pady=5, sticky='ew',ipadx=100)
+                                  command=partial(self.app_m.modify_inventry_button,self, price_entry, cost_entry, quantity_entry))
+        modify_button.grid(row=0, column=3, padx=5, pady=5, sticky='ew',ipadx=100)
 
         delate_button = tk.Button(bottom_frame,
                                   text='Eliminar', font=('Arial',20),
                                   #delate function call
                                   command=partial(self.app_m.delate_entry_button,self.tree_inv, self.status_var))
-        delate_button.grid(row=0, column=3, padx=(5,10), pady=5, sticky='ew',ipadx=100)
+        delate_button.grid(row=0, column=4, padx=(5,10), pady=5, sticky='ew',ipadx=100)
 
     def transaction(self):
         pass
@@ -206,6 +210,32 @@ class App:
                                  #new entry func call
                                  command=partial(self.app_m.add_inventory_entry_button,self,popup,entry1,entry2,entry3,entry4,entry5,entry6))
         close_button.pack(fill='both', padx=10, pady=10)
+
+class GhostEntry(tk.Entry):
+    def __init__(self, master=None, placeholder="PLACEHOLDER", color='grey', **kwargs):
+        super().__init__(master, **kwargs)
+
+        self.placeholder = placeholder
+        self.placeholdercolor = color
+        self.default_color = self['fg']
+
+        self.put_placeholder()
+
+        self.bind("<FocusIn>", self.foc_in)
+        self.bind("<FocusOut>", self.foc_out)
+
+    def put_placeholder(self):
+        self.insert(0,self.placeholder)
+        self['fg'] = self.placeholdercolor
+
+    def foc_in(self, *args):
+        if self['fg'] == self.placeholdercolor:
+            self.delete(0, 'end')
+            self['fg'] = self.default_color
+
+    def foc_out(self, *args):
+        if self.get() == '':
+            self.put_placeholder()
 
 
 App('debug_db')
