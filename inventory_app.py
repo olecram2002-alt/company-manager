@@ -79,7 +79,7 @@ class App:
         new_entry_button.grid(row=0, column=0, padx=(10,5), pady=5, sticky='ew')
 
         lookup_entry = GhostEntry(lookup_frame, placeholder='ID', font=('Arial',20))
-        lookup_entry.grid(row=0, column=1, padx=(900,5), pady=5, sticky='ew')
+        lookup_entry.grid(row=0, column=1, padx=(800,5), pady=5, sticky='ew')
 
         lookup_button = tk.Button(lookup_frame,
                                   text='Buscar', font=('Arial',20),
