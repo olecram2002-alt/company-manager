@@ -1,11 +1,12 @@
 import tkinter as tk
-from functionalities import App_manager
+import logic
+from database_func import Database
 from functools import partial
-from tkinter import ttk
+from tkinter import ttk,messagebox
 
 class App:
     def __init__(self,database_name):
-        self.app_m = App_manager(database_name)
+        self.app_m = App_manager(database_name,self)
         self.root = tk.Tk()
         self.root.geometry('1500x1000')
         self.root.title('Gestor de empresa')
@@ -20,15 +21,15 @@ class App:
 
         self.inventory_button = tk.Button(self.nv_frame,
                                     text='Inventario', pady=10, font=('Arial',25),
-                                    command=partial(self.open,''))
+                                    command=partial(self.button_helper,'inventory'))
         
         self.transaction_button = tk.Button(self.nv_frame,
                                         text='Transacciones', pady=10, font=('Arial',25),
-                                        command=partial(self.open,''))
+                                        command=partial(self.button_helper,'transaction'))
         
         self.reports_button = tk.Button(self.nv_frame,
                                    text='Reportes', pady=10, font=('Arial',25),
-                                   command=partial(self.open,''))
+                                   command=partial(self.button_helper,'reports'))
 
         self.inventory_button.grid(row=0, column=0, padx=5, pady=5, sticky='ew')
         self.transaction_button.grid(row=0, column=1, padx=5, pady=5, sticky='ew')
@@ -50,10 +51,6 @@ class App:
         self.con_frame = tk.Frame(self.root, bg='grey')
         self.con_frame.pack(side='top', fill='both', expand=True)
 
-        #app parts
-        self.inventory()
-        self.transaction()
-        self.reports()
 
         self.root.mainloop()
 
@@ -84,7 +81,7 @@ class App:
         lookup_button = tk.Button(lookup_frame,
                                   text='Buscar', font=('Arial',20),
                                   #lookup function call
-                                  command=partial(self.app_m.lookup_button,self, lookup_entry))
+                                  command=partial(self.app_m.lookup_button,lookup_entry))
         lookup_button.grid(row=0, column=2, padx=(5,10), pady=5, sticky='ew')
 
         #table
@@ -115,7 +112,7 @@ class App:
         scrollbar.pack(side="right", fill="y")
         self.tree_inv.pack(side="left", fill="both", expand=True)
 
-        self.fill_inventory_table(self.app_m.db.inventory.fetch_all())
+        self.fill_table(table='inventory')
 
         #bottom part
         bottom_frame = tk.Frame(self.inventory_frame, bg='grey')
@@ -126,25 +123,22 @@ class App:
         bottom_frame.grid_columnconfigure(3,weight=1)
         bottom_frame.grid_columnconfigure(4,weight=1)
 
-        quantity_entry = GhostEntry(bottom_frame, placeholder='existencias', font=('Arial',30))
-        quantity_entry.grid(row=0, column=0, padx=(10,5), pady=5, sticky='ew')
-
         price_entry = GhostEntry(bottom_frame, placeholder='precio', font=('Arial',30))
-        price_entry.grid(row=0, column=2, padx=5, pady=5, sticky='ew')
+        price_entry.grid(row=0, column=1, padx=5, pady=5, sticky='ew')
 
         cost_entry = GhostEntry(bottom_frame, placeholder='costo', font=('Arial',30))
-        cost_entry.grid(row=0, column=1, padx=5, pady=5, sticky='ew')
+        cost_entry.grid(row=0, column=0, padx=5, pady=5, sticky='ew')
 
         modify_button = tk.Button(bottom_frame,
                                   text='Modificar', font=('Arial',20),
                                   #modify function call
-                                  command=partial(self.app_m.modify_inventry_button,self, price_entry, cost_entry, quantity_entry))
+                                  command=partial(self.app_m.modify_entry_button, price_entry, cost_entry))
         modify_button.grid(row=0, column=3, padx=5, pady=5, sticky='ew',ipadx=100)
 
         delate_button = tk.Button(bottom_frame,
                                   text='Eliminar', font=('Arial',20),
                                   #delate function call
-                                  command=partial(self.app_m.delate_entry_button,self.tree_inv, self.status_var))
+                                  command=self.app_m.delate_entry_button)
         delate_button.grid(row=0, column=4, padx=(5,10), pady=5, sticky='ew',ipadx=100)
 
     def transaction(self):
@@ -153,15 +147,34 @@ class App:
     def reports(self):
         pass
     
-    def open(self,menu):
-        self.inventory_frame.pack(side='top', fill='both', expand=True)
+    def button_helper(self, menu):
+        self.clear_page()
+        open_menu = getattr(self, menu)
+        open_menu()
+        self.open(menu)
+
+    def open(self, menu):
+        if menu == 'inventory':
+            self.inventory_frame.pack(side='top', fill='both', expand=True)
+        elif menu == 'transaction':
+            pass
+        elif menu == 'reports':
+            pass
 
     def clear_page(self):
-        pass
+        for widget in self.con_frame.winfo_children():
+            widget.destroy()
+        
+    def fill_table(self, **kwargs):
 
-    def fill_inventory_table(self, sql_list):
+        table = kwargs.get('table')
+        product_id = kwargs.get('product_id',None)
 
-        data = sql_list
+        if table == 'inventory':
+            if product_id:
+                data = self.app_m.db.inventory.fetch_product(str(product_id))
+            else:
+                data = self.app_m.db.inventory.fetch_all()
 
         for item in self.tree_inv.get_children():
             self.tree_inv.delete(item)
@@ -208,9 +221,97 @@ class App:
         close_button = tk.Button(popup,
                                  text='agregar producto', font=('Arial',30,),
                                  #new entry func call
-                                 command=partial(self.app_m.add_inventory_entry_button,self,popup,entry1,entry2,entry3,entry4,entry5,entry6))
+                                 command=partial(self.app_m.add_inventory_entry_button,popup,entry1,entry2,entry3,entry4,entry5,entry6))
         close_button.pack(fill='both', padx=10, pady=10)
 
+class App_manager:
+    def __init__(self,database_name,app:App):
+        self.db = Database(database_name)
+        self.app = app
+
+    def lookup_button(self, product_id:tk.Entry):
+        if product_id['fg'] != 'grey':
+            id_ = product_id.get()
+
+        self.app.fill_table(table='inventory', product_id=id_)
+
+    def add_inventory_entry_button(self,popup:tk.Toplevel, id_e:tk.Entry, model_e:tk.Entry, part_e:tk.Entry, quantity_e:tk.Entry, cost_e:tk.Entry, price_e:tk.Entry):
+        id = id_e.get()
+        model = model_e.get()
+        part = part_e.get()
+        quantity = quantity_e.get()
+        cost = cost_e.get()
+        price = price_e.get()
+
+        parameters = [id,model,part,quantity,cost,price]
+
+        for parameter in parameters:
+            if parameter == '':
+                self.app.status_var.set(f'todas las entradas deben ser llenadas')
+
+        item = logic.Product(self.db,id)
+
+        message = item.new_product(id,model,part,int(quantity),float(cost),float(price))
+
+        if not message:
+            self.app.status_var.set(f'Item {id} fue agregado correctamente')
+        else:
+            self.app.status_var.set(message)
+
+        popup.destroy()
+        self.app.fill_table(table='inventory')
+
+    def modify_entry_button(self, price_e:tk.Entry, cost_e:tk.Entry):
+        price = price_e.get()
+        cost = cost_e.get()
+        selection = self.app.tree_inv.selection()
+
+        if not selection:
+            self.app.status_var.set('No hay ningun item selectionado')
+            return
+
+        if len(selection) > 1:
+            self.app.status_var.set('Solo se puede modificar un item a la vez')
+            return
+        
+        product_id = selection[0]
+        item = logic.Product(self.db,product_id)
+
+        parameters = {}
+
+        if price_e['fg'] != 'grey':
+            try:parameters['price'] = float(price)
+            except ValueError:
+                self.app.status_var.set('precio debe de ser un numero')
+
+        if cost_e['fg'] != 'grey':
+            try:parameters['cost'] = float(cost)
+            except ValueError:
+                self.app.status_var.set('costo debe de ser un numero')
+
+        message = item.modify(**parameters)
+        self.app.status_var.set(message)
+        self.app.fill_table(table='inventory')
+        print(parameters)
+
+    def delate_entry_button(self):
+        selection = self.app.tree_inv.selection()
+
+        if not selection:
+            self.app.status_var.set('no hay ningun item selecionado')
+            return
+        
+        response = messagebox.askyesno('confirmacion',f'estas seguro que quieres eliminar item:{selection[0]}')
+
+        if response:
+            item = logic.Product(self.db, selection[0])
+            self.app.status_var.set(item.delate())
+            self.app.fill_table()
+        else:
+            return
+        
+
+#app helper classes
 class GhostEntry(tk.Entry):
     def __init__(self, master=None, placeholder="PLACEHOLDER", color='grey', **kwargs):
         super().__init__(master, **kwargs)
@@ -236,6 +337,7 @@ class GhostEntry(tk.Entry):
     def foc_out(self, *args):
         if self.get() == '':
             self.put_placeholder()
+
 
 if __name__ == '__main__':
     App('debug_db')

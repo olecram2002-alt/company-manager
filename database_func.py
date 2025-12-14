@@ -75,21 +75,17 @@ class Table:
 		"""
 		self.cursor.execute(f'DELETE FROM {self.name} WHERE product_id = ?',(id,))
 
-	def quantity(self, product_id:str, type:str):
+	def quantity(self, product_id:str, new_quantity:int):
 		"""
 		add or substract one existence of the product to the inventory
 		
-		:param self: Description
-		:param product_id: Description
-		:type product_id: str
-		:param type: Description
-		:type type: str
+		:param product_id: id 
+		:param new_quantity: new quantity
+		:type type: int
 		"""
 		if self.name == 'inventory':
-			if type == 'add': modifier = 1
-			elif type == 'sub' : modifier = -1
+			self.cursor.execute(f"UPDATE {self.name} SET quantity = {new_quantity} WHERE product_id = '{product_id}'")
 
-			self.cursor.execute(f"UPDATE {self.name} SET quantity = quantity + {modifier} WHERE product_id = '{product_id}'")
 		else:
 			print(f'this function does not apply to {self.name}.db')
 
