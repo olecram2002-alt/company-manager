@@ -3,6 +3,7 @@ import logic
 from database_func import Database
 from functools import partial
 from tkinter import ttk,messagebox
+from datetime import date
 
 class App:
     def __init__(self,database_name):
@@ -10,6 +11,7 @@ class App:
         self.root = tk.Tk()
         self.root.geometry('1500x1000')
         self.root.title('Gestor de empresa')
+        self.root.option_add('*TCombobox*Listbox.font', ('Arial',20))
 
         #navigation menu
         self.nv_frame = tk.Frame(self.root, bg='grey')
@@ -142,7 +144,68 @@ class App:
         delate_button.grid(row=0, column=4, padx=(5,10), pady=5, sticky='ew',ipadx=100)
 
     def transaction(self):
-        pass
+        self.transaction_frame = tk.Frame(self.con_frame, bg = 'grey')
+        
+        #new transaction part
+        new_transaction_frame = tk.Frame(self.transaction_frame, bg = 'grey')
+        new_transaction_frame.pack(side='top', fill='x')
+
+        for col in range(5):
+            new_transaction_frame.grid_columnconfigure(col,weight=1)
+        
+        id_entry = GhostEntry(new_transaction_frame, placeholder='Id', font=('Arial',20))
+        id_entry.grid(row=0, column=0, padx=5, pady=5, sticky='ew')
+
+        date_entry = tk.Entry(new_transaction_frame, font=('Arial',20))
+            # Output: 2025-12-15 (depending on your current date)
+        date_entry.insert(0,f'{date.today()}')
+        date_entry.grid(row=0, column=1, padx=5, pady=5, sticky='ew')
+
+        sell_var = tk.BooleanVar
+        sell_check = tk.Checkbutton(new_transaction_frame, text='venta', variable=sell_var, font=('Arial',20))
+        sell_check.grid(row=0, column=2, padx=5, pady=5, sticky='ew')
+
+        merc_var = tk.BooleanVar
+        merc_check = tk.Checkbutton(new_transaction_frame, text='mercadolibre', variable=merc_var, font=('Arial',20))
+        merc_check.grid(row=0, column=3, padx=5, pady=5, sticky='ew')
+
+        submit_button = tk.Button(new_transaction_frame,
+                                  text='Agregar', font=('Arial',20),
+                                  #submit transaction func call here
+                                  command=partial(self.app_m.new_transaction_button))
+        submit_button.grid(row=0, column=4, padx=5, pady=5, sticky='ew')
+
+        #look up part
+        lookup_frame = tk.Frame(self.transaction_frame, bg='grey')
+        lookup_frame.pack(side='bottom', fill='x')
+        lookup_frame.grid_columnconfigure(4,weight=1)
+
+        id_lookup = GhostEntry(lookup_frame, placeholder='Id', font=('Arial',20))
+        id_lookup.grid(row=0, column=0, padx=5, pady=5, sticky='ew')
+
+        year_options = []
+        _=2024
+        while _ < date.today().year:
+            _+= 1
+            year_options.append(str(_))
+        print(year_options)
+
+        year_lookup = ttk.Combobox(lookup_frame, values=year_options, font=('Arial',20), width=4)
+        year_lookup.grid(row=0, column=1, padx=5, pady=5, sticky='e')
+
+        month_options = [str(n) for n in range(1,13)]
+        month_lookup = ttk.Combobox(lookup_frame, values=month_options, font=('Arial',20), width=3)
+        month_lookup.grid(row=0, column=2, padx=5, pady=5, sticky='e')
+
+        day_options = [str(n) for n in range(1,32)]
+        day_lookup = ttk.Combobox(lookup_frame, values=day_options, font=('Arial',20), width=3)
+        day_lookup.grid(row=0, column=3, padx=5, pady=5, sticky='e')
+
+        lookup_button = tk.Button(lookup_frame,
+                                  text='Buscar', font=('Arial',20),
+                                  #look_up transaction func call
+                                  command=partial(self.app_m.lookup_trans_button))
+        lookup_button.grid(row=0, column=5, padx=5, pady=5, sticky='w')
 
     def reports(self):
         pass
@@ -157,7 +220,7 @@ class App:
         if menu == 'inventory':
             self.inventory_frame.pack(side='top', fill='both', expand=True)
         elif menu == 'transaction':
-            pass
+            self.transaction_frame.pack(side='top', fill='both', expand=True)
         elif menu == 'reports':
             pass
 
@@ -309,7 +372,12 @@ class App_manager:
             self.app.fill_table()
         else:
             return
-        
+
+    def new_transaction_button(self):
+        pass 
+
+    def lookup_trans_button(self):
+        pass
 
 #app helper classes
 class GhostEntry(tk.Entry):

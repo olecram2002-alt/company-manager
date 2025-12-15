@@ -1,11 +1,5 @@
 from database_func import *
+from datetime import date
 
-db = Database('debug_db')
-
-for i in range(50):
-
-    db.inventory.add_entry((f'#0{i}','miata','engine',2,105.45,300.99))
-
-db.save()
-
-print(db.inventory.fetch_all())
+month_options = [str(n) for n in range(1,13)]
+print(month_options)
