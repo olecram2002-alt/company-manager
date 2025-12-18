@@ -26,17 +26,16 @@ class Database:
 					  )""")
 		
 		self.cursor.execute("""CREATE TABLE	IF NOT EXISTS transactions(
-					year INTEGER,
-					month INTEGER,
-					week INTEGER,
+					date TEXT,
 					product_id TEXT,
-					quantity REAl,
-					type TEXT
+					quantity INTEGER,
+					price REAL,
+					type TEXT,
+					transaction_id TEXT
 					  )""")
 		
 		self.cursor.execute("""CREATE TABLE IF NOT EXISTS montly_reports(
-					year INTEGER,
-					month INTEGER,
+					date TEXT,
 					gross_sales REAL,
 					expenses REAL,
 					net_sales REAL,
@@ -67,13 +66,17 @@ class Table:
 		"""
 		self.cursor.execute(f"INSERT INTO {self.name} VALUES {str(entry)}")
 		
-	def delate_entry(self,id):
+	def delete_entry(self,**kwargs):
 		"""
 		delates an entry
 		
 		:param id: item id 
 		"""
-		self.cursor.execute(f'DELETE FROM {self.name} WHERE product_id = ?',(id,))
+		for parameter, value in kwargs.items():
+			column = f"{parameter} = ?"
+			target = (value,)
+			
+		self.cursor.execute(f'DELETE FROM {self.name} WHERE {column}',target)
 
 	def quantity(self, product_id:str, new_quantity:int):
 		"""
@@ -110,7 +113,14 @@ class Table:
 
 		if kwargs:
 			for parameter, value in kwargs.items():
-				parameters.append(f"{parameter} = ?")
+				if parameter == 'year':
+					parameters.append("strftime('%Y', date) = ?")
+				elif parameter == 'month':
+					parameters.append("strftime('%m', date) = ?")
+				elif parameter == 'day':
+					parameters.append("strftime('%d', date) = ?")
+				else:	
+					parameters.append(f"{parameter} = ?")
 				values.append(value)
 
 		self.cursor.execute(f"SELECT * FROM {self.name}"+" WHERE "+" AND ".join(parameters),tuple(values))

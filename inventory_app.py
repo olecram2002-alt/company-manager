@@ -3,7 +3,7 @@ import logic
 from database_func import Database
 from functools import partial
 from tkinter import ttk,messagebox
-from datetime import date
+from datetime import date, datetime
 
 class App:
     def __init__(self,database_name):
@@ -12,6 +12,11 @@ class App:
         self.root.geometry('1500x1000')
         self.root.title('Gestor de empresa')
         self.root.option_add('*TCombobox*Listbox.font', ('Arial',20))
+
+        #table style configuration
+        style = ttk.Style()
+        style.configure('Treeview', font=('Arial',20), rowheight=40)
+        style.configure('Treeview.Heading', font=('Arial',20, 'bold'))
 
         #navigation menu
         self.nv_frame = tk.Frame(self.root, bg='grey')
@@ -23,15 +28,15 @@ class App:
 
         self.inventory_button = tk.Button(self.nv_frame,
                                     text='Inventario', pady=10, font=('Arial',25),
-                                    command=partial(self.button_helper,'inventory'))
+                                    command=partial(self.button_helper1,'inventory'))
         
         self.transaction_button = tk.Button(self.nv_frame,
                                         text='Transacciones', pady=10, font=('Arial',25),
-                                        command=partial(self.button_helper,'transaction'))
+                                        command=partial(self.button_helper1,'transaction'))
         
         self.reports_button = tk.Button(self.nv_frame,
                                    text='Reportes', pady=10, font=('Arial',25),
-                                   command=partial(self.button_helper,'reports'))
+                                   command=partial(self.button_helper1,'reports'))
 
         self.inventory_button.grid(row=0, column=0, padx=5, pady=5, sticky='ew')
         self.transaction_button.grid(row=0, column=1, padx=5, pady=5, sticky='ew')
@@ -56,13 +61,9 @@ class App:
 
         self.root.mainloop()
 
+#main parts
     def inventory(self):
         self.inventory_frame = tk.Frame(self.con_frame, bg='grey')
-
-        #table style configuration
-        style = ttk.Style()
-        style.configure('Treeview', font=('Arial',20), rowheight=40)
-        style.configure('Treeview.Heading', font=('Arial',20, 'bold'))
 
         #look up part
         lookup_frame = tk.Frame(self.inventory_frame, bg='grey')
@@ -114,7 +115,7 @@ class App:
         scrollbar.pack(side="right", fill="y")
         self.tree_inv.pack(side="left", fill="both", expand=True)
 
-        self.fill_table(table='inventory')
+        self.fill_table(self.app_m.db.inventory.fetch_all(),self.tree_inv)
 
         #bottom part
         bottom_frame = tk.Frame(self.inventory_frame, bg='grey')
@@ -137,20 +138,26 @@ class App:
                                   command=partial(self.app_m.modify_entry_button, price_entry, cost_entry))
         modify_button.grid(row=0, column=3, padx=5, pady=5, sticky='ew',ipadx=100)
 
-        delate_button = tk.Button(bottom_frame,
+        delete_button = tk.Button(bottom_frame,
                                   text='Eliminar', font=('Arial',20),
                                   #delate function call
-                                  command=self.app_m.delate_entry_button)
-        delate_button.grid(row=0, column=4, padx=(5,10), pady=5, sticky='ew',ipadx=100)
+                                  command=self.app_m.delete_entry_button)
+        delete_button.grid(row=0, column=4, padx=(5,10), pady=5, sticky='ew',ipadx=100)
 
     def transaction(self):
         self.transaction_frame = tk.Frame(self.con_frame, bg = 'grey')
+
+        #small label
+        label_frame = tk.Frame(self.transaction_frame, bg='grey')
+        label_frame.pack(side='top', fill='x')
+
+        label = tk.Label(label_frame, text='Nueva transaccion', font=('Arial',20,), bg='white').pack()
         
         #new transaction part
         new_transaction_frame = tk.Frame(self.transaction_frame, bg = 'grey')
         new_transaction_frame.pack(side='top', fill='x')
 
-        for col in range(5):
+        for col in range(6):
             new_transaction_frame.grid_columnconfigure(col,weight=1)
         
         id_entry = GhostEntry(new_transaction_frame, placeholder='Id', font=('Arial',20))
@@ -161,56 +168,103 @@ class App:
         date_entry.insert(0,f'{date.today()}')
         date_entry.grid(row=0, column=1, padx=5, pady=5, sticky='ew')
 
-        sell_var = tk.BooleanVar
-        sell_check = tk.Checkbutton(new_transaction_frame, text='venta', variable=sell_var, font=('Arial',20))
-        sell_check.grid(row=0, column=2, padx=5, pady=5, sticky='ew')
+        quantity_entry = tk.Entry(new_transaction_frame, font=('Arial',20))
+            #output defoult 1
+        quantity_entry.insert(0,'1')
+        quantity_entry.grid(row=0, column=2, padx=5, pady=5, sticky='ew')
 
-        merc_var = tk.BooleanVar
+        sell_var = tk.BooleanVar()
+        sell_check = tk.Checkbutton(new_transaction_frame, text='venta', variable=sell_var, font=('Arial',20))
+        sell_check.grid(row=0, column=3, padx=5, pady=5, sticky='ew')
+
+        merc_var = tk.BooleanVar()
         merc_check = tk.Checkbutton(new_transaction_frame, text='mercadolibre', variable=merc_var, font=('Arial',20))
-        merc_check.grid(row=0, column=3, padx=5, pady=5, sticky='ew')
+        merc_check.grid(row=0, column=4, padx=5, pady=5, sticky='ew')
 
         submit_button = tk.Button(new_transaction_frame,
                                   text='Agregar', font=('Arial',20),
                                   #submit transaction func call here
-                                  command=partial(self.app_m.new_transaction_button))
-        submit_button.grid(row=0, column=4, padx=5, pady=5, sticky='ew')
+                                  command=partial(self.app_m.new_transaction_button,id_entry,quantity_entry,date_entry,sell_var,merc_var))
+        submit_button.grid(row=0, column=5, padx=5, pady=5, sticky='ew')
+
+        #table part
+        table_frame = tk.Frame(self.transaction_frame, bg='grey')
+        table_frame.pack(side='top', fill='both', expand=True)
+
+        column_names = ['date','product_id','quantity','price','type','transaction_id']
+
+        self.tree_trans = ttk.Treeview(table_frame, columns=column_names, show='headings')
+
+        self.tree_trans.heading('date', text='Fecha')
+        self.tree_trans.heading('product_id', text='Id')
+        self.tree_trans.heading('quantity', text='Cantidad')
+        self.tree_trans.heading('price', text='Precio')
+        self.tree_trans.heading('type', text='Tipo')
+        self.tree_trans.heading('transaction_id', text='')
+
+        self.tree_trans.column('date', width=100, anchor='center')
+        self.tree_trans.column('product_id', width=100, anchor='center')
+        self.tree_trans.column('quantity', width=50, anchor='center')
+        self.tree_trans.column('price', width=50, anchor='center')
+        self.tree_trans.column('type', width=100, anchor='center')
+        self.tree_trans.column('transaction_id', width=0, stretch=tk.NO)
+
+        scrollbar = ttk.Scrollbar(table_frame, orient=tk.VERTICAL, command=self.tree_trans.yview)
+        self.tree_trans.configure(yscrollcommand=scrollbar.set)
+
+        scrollbar.pack(side="right", fill="y")
+        self.tree_trans.pack(side="left", fill="both", expand=True)
+
+        self.fill_table(self.app_m.db.transactions.fetch_all(),self.tree_trans)
 
         #look up part
         lookup_frame = tk.Frame(self.transaction_frame, bg='grey')
         lookup_frame.pack(side='bottom', fill='x')
-        lookup_frame.grid_columnconfigure(4,weight=1)
+        lookup_frame.grid_columnconfigure(5,weight=1)
 
         id_lookup = GhostEntry(lookup_frame, placeholder='Id', font=('Arial',20))
         id_lookup.grid(row=0, column=0, padx=5, pady=5, sticky='ew')
 
-        year_options = []
+        year_options = ['']
         _=2024
         while _ < date.today().year:
             _+= 1
             year_options.append(str(_))
-        print(year_options)
 
         year_lookup = ttk.Combobox(lookup_frame, values=year_options, font=('Arial',20), width=4)
         year_lookup.grid(row=0, column=1, padx=5, pady=5, sticky='e')
 
-        month_options = [str(n) for n in range(1,13)]
+        month_options = ['']+[str(n) for n in range(1,13)]
         month_lookup = ttk.Combobox(lookup_frame, values=month_options, font=('Arial',20), width=3)
         month_lookup.grid(row=0, column=2, padx=5, pady=5, sticky='e')
 
-        day_options = [str(n) for n in range(1,32)]
+        day_options = ['']+[str(n) for n in range(1,32)]
         day_lookup = ttk.Combobox(lookup_frame, values=day_options, font=('Arial',20), width=3)
         day_lookup.grid(row=0, column=3, padx=5, pady=5, sticky='e')
+
+        type_options = ['','Venta','Venta-M','Compra']
+        type_lookup = ttk.Combobox(lookup_frame, values=type_options, font=('Arial',20), width=6)
+        type_lookup.grid(row=0, column=4, padx=5, pady=5, sticky='e')
+
+        delete_button = tk.Button(lookup_frame,
+                                  text='Eliminar', font=('Arial',20),
+                                  #delate transaction func call
+                                  command=self.app_m.delete_trans_button)
+        delete_button.grid(row=0, column=6, padx=5, pady=5, sticky='w')
 
         lookup_button = tk.Button(lookup_frame,
                                   text='Buscar', font=('Arial',20),
                                   #look_up transaction func call
-                                  command=partial(self.app_m.lookup_trans_button))
-        lookup_button.grid(row=0, column=5, padx=5, pady=5, sticky='w')
+                                  command=partial(self.app_m.lookup_trans_button,id_lookup,year_lookup,month_lookup,day_lookup,type_lookup))
+        lookup_button.grid(row=0, column=7, padx=5, pady=5, sticky='w')
 
     def reports(self):
-        pass
-    
-    def button_helper(self, menu):
+        self.report_frame = tk.Frame(self.con_frame, bg='grey')
+
+        
+
+#aid app functionalities   
+    def button_helper1(self, menu):
         self.clear_page()
         open_menu = getattr(self, menu)
         open_menu()
@@ -228,25 +282,21 @@ class App:
         for widget in self.con_frame.winfo_children():
             widget.destroy()
         
-    def fill_table(self, **kwargs):
+    def fill_table(self, data, tree_object:ttk.Treeview):
 
-        table = kwargs.get('table')
-        product_id = kwargs.get('product_id',None)
+        for item in tree_object.get_children():
+            tree_object.delete(item)
 
-        if table == 'inventory':
-            if product_id:
-                data = self.app_m.db.inventory.fetch_product(str(product_id))
-            else:
-                data = self.app_m.db.inventory.fetch_all()
+        for i,row in enumerate(data):
+            if hasattr(self, 'tree_inv') and tree_object is self.tree_inv:
+                idd = row[0]
+            elif hasattr(self, 'tree_trans') and tree_object is self.tree_trans:
+                idd = row[5]
 
-        for item in self.tree_inv.get_children():
-            self.tree_inv.delete(item)
-
-        for row in data:
-            self.tree_inv.insert(
+            tree_object.insert(
                 parent='',
                 index=tk.END,
-                iid=row[0],
+                iid=idd,
                 values=row)
 
     def new_entry_popup(self):
@@ -295,8 +345,12 @@ class App_manager:
     def lookup_button(self, product_id:tk.Entry):
         if product_id['fg'] != 'grey':
             id_ = product_id.get()
+        else:
+            self.app.fill_table(self.db.inventory.fetch_all(),self.app.tree_inv)
+            return
 
-        self.app.fill_table(table='inventory', product_id=id_)
+        self.app.fill_table(self.db.inventory.fetch_product(id_),self.app.tree_inv)
+        product_id.delete(0, 'end')
 
     def add_inventory_entry_button(self,popup:tk.Toplevel, id_e:tk.Entry, model_e:tk.Entry, part_e:tk.Entry, quantity_e:tk.Entry, cost_e:tk.Entry, price_e:tk.Entry):
         id = id_e.get()
@@ -322,7 +376,7 @@ class App_manager:
             self.app.status_var.set(message)
 
         popup.destroy()
-        self.app.fill_table(table='inventory')
+        self.app.fill_table(self.db.inventory.fetch_all(), self.app.tree_inv)
 
     def modify_entry_button(self, price_e:tk.Entry, cost_e:tk.Entry):
         price = price_e.get()
@@ -354,30 +408,102 @@ class App_manager:
 
         message = item.modify(**parameters)
         self.app.status_var.set(message)
-        self.app.fill_table(table='inventory')
-        print(parameters)
+        self.app.fill_table(self.db.inventory.fetch_all(), self.app.tree_inv)
+        price_e.delete(0, 'end')
+        cost_e.delete(0, 'end')
 
-    def delate_entry_button(self):
+    def delete_entry_button(self):
         selection = self.app.tree_inv.selection()
+        if not selection:
+            self.app.status_var.set('no hay ningun item selecionado')
+            return
+        
+        response = messagebox.askyesno('confirmacion',f'estas seguro')
+
+        if response:
+            item = logic.Product(self.db, selection[0])
+            self.app.status_var.set(item.delete())
+            self.app.fill_table(self.db.inventory.fetch_all(), self.app.tree_inv)
+        else:
+            return
+
+    def delete_trans_button(self):
+        selection = self.app.tree_trans.selection()
 
         if not selection:
             self.app.status_var.set('no hay ningun item selecionado')
             return
         
-        response = messagebox.askyesno('confirmacion',f'estas seguro que quieres eliminar item:{selection[0]}')
+        _ = self.app.tree_trans.item(selection[0])
+        item = _['values']
+
+        response = messagebox.askyesno('confirmacion',f'estas seguro')
 
         if response:
-            item = logic.Product(self.db, selection[0])
-            self.app.status_var.set(item.delate())
-            self.app.fill_table()
+            trans = logic.Transaction(self.db, item[1])
+            self.app.status_var.set(trans.delete(item[5],item[2],item[4]))
+            self.app.fill_table(self.db.transactions.fetch_all(), self.app.tree_trans)
         else:
             return
 
-    def new_transaction_button(self):
-        pass 
+    def new_transaction_button(self, id_e:tk.Entry, quantity_e:tk.Entry, date_e:tk.Entry, sell_var:tk.BooleanVar, merc_var:tk.BooleanVar):
+        check = False
 
-    def lookup_trans_button(self):
-        pass
+        #entry validity check
+        if id_e['fg'] != 'grey':
+            id_ = id_e.get()
+        else:
+            check = True
+        if quantity_e.get() == '' or date_e.get() == '':
+            check = True
+        if check:
+            self.app.status_var.set('Todos los parametros deben ser llenados')
+            return
+        
+        try:
+            datetime.strptime(date_e.get(),'%Y-%m-%d')
+        except ValueError:
+            self.app.status_var.set('Ingrese la fecha en el siguiente formato "YYYY-MM-DD"')
+            return
+
+        #data preparation
+        if sell_var.get():
+            quantity = -int(quantity_e.get())
+            if merc_var.get():
+                type_ = 'Venta-M'
+            else:
+                type_ = 'Venta'
+        else:
+            quantity = int(quantity_e.get())
+            type_ = 'Compra'
+
+        trans = logic.Transaction(self.db,id_)
+
+        message = trans.new_transaction(quantity,date_e.get(),type_)
+        self.app.status_var.set(message)
+        self.app.fill_table(self.db.transactions.fetch_all(),self.app.tree_trans)
+
+    def lookup_trans_button(self, id_e:tk.Entry, year_e:ttk.Combobox, month_e:ttk.Combobox, day_e:ttk.Combobox, type_e:ttk.Combobox):
+        parameters = {}
+        check_dict = {'year':year_e,'month':month_e,'day':day_e,'type':type_e}
+
+        if id_e['fg'] != 'grey':
+            parameters['product_id'] = id_e.get()
+
+        for key,value in check_dict.items():
+            if value.get() != '':
+                parameters[key] = value.get()
+
+        if parameters:
+            data = self.db.transactions.fetch_parameter(**parameters)
+        else:
+            data = self.db.transactions.fetch_all()
+
+        if len(data) < 1:
+            self.app.status_var.set('Ninguna transaction fue encontrada con estos parametros')
+            return
+        
+        self.app.fill_table(data,self.app.tree_trans)
 
 #app helper classes
 class GhostEntry(tk.Entry):
