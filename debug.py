@@ -1,11 +1,11 @@
 from database_func import *
-from datetime import date
+import datetime
 
 db = Database('debug_db')
+year_ =2025
+month_ =11
 
-for i in range(50):
-    db.inventory.add_entry((f'#{i}','mazda','engine',3,200,300))
-for i in range(20):
-    db.transactions.add_entry(('2025-12-17','#1',1,300,'Venta',f'#{i}'))
-
-db.save()
+if datetime.date(year_,month_,1) < datetime.date.today().replace(day=1):
+    print('check')
+else:
+    print('uncheck')

@@ -1,5 +1,5 @@
 from database_func import Database
-import uuid
+import uuid, datetime
 
 class Product:
     def __init__(self, database:Database, product_id:str):
@@ -89,7 +89,6 @@ class Transaction:
             return message
         
         transaction_id = str(uuid.uuid4())
-        print(transaction_id)
         
         self.db.transactions.add_entry((date,self.id,abs(quantity),new_price,type_,transaction_id))
         self.db.save()
@@ -112,4 +111,88 @@ class Report:
     def __init__(self,database:Database):
         self.db = database
 
-    
+    def monthly_report(self,date:str)->str:
+        #pre report 
+        year_,month_ = date.split('-')
+
+        transaction_data = self.db.manager.monthly_report_join(date)
+        inventory_data = self.db.inventory.fetch_all()
+
+        if len(transaction_data) < 1:
+            return f'No hay ninguna transaccion para el {month_} del {year_} \nno se puede hacer un reporte'
+        
+        category_dict = {}
+        
+        #monthly data
+        gross_revenue = 0
+        cogs = 0
+
+        for product_id, part_name, quantity, total_price, total_cost in transaction_data:
+
+            gross_revenue += total_price
+            cogs += total_cost
+
+            #top 3/botom 3 cat
+            if part_name in category_dict:
+                category_dict[part_name] += quantity
+            else:
+                category_dict[part_name] = quantity
+
+        gross_profit = gross_revenue - cogs
+
+        gross_marging = (gross_profit / gross_revenue)*100
+
+        #payout
+        marcelo = gross_profit*0.35
+        carlos = gross_profit*0.35
+        antonio = gross_profit*0.30
+
+        payroll_profit_marging = ((gross_profit - marcelo - carlos - antonio) / gross_profit)*100
+
+        #inventory data
+        inventory_value = 0
+
+        for item in inventory_data:
+            inventory_value += item[3]*item[4]
+
+        stock_sell_ratio = inventory_value / gross_revenue
+
+        #sells insides
+        sell_avg = gross_revenue / len(transaction_data)
+
+        sorted_category = sorted(category_dict.items(), key=lambda item: item[1], reverse=True)
+
+        top3 = [item[0] for item in sorted_category[:3]]
+        top3_text = ','.join(top3)
+
+        report = (
+            f'{'Datos del mes'.center(60)}\n'
+            f'{'='*60}\n\n'
+            f'{'Ganancia Bruta':-<45}${gross_revenue:>15,.2f}\n'
+            f'{'Costo total de bines':-<45}${cogs:>15,.2f}\n'
+            f'{'Ganancia neta':-<45}${gross_profit:>15,.2f}\n\n'
+            f'{'Margen de ganancia':-<45}%{gross_marging:>15,.0f}\n\n'
+            f'{'-'*60}\n\n'
+            f'{'Sueldo'.center(60)}\n'
+            f'{'='*60}\n\n'
+            f'{'Marcelo':-<45}${marcelo:>15,.2f}\n'
+            f'{'Carlos':-<45}${carlos:>15,.2f}\n'
+            f'{'Antonio':-<45}${antonio:>15,.2f}\n\n'
+            f'{'margen de ganancia':-<45}%{payroll_profit_marging:>15,.0f}\n\n'
+            f'{'-'*60}\n\n'
+            f'{'Inventario'.center(60)}\n'
+            f'{'='*60}\n\n'
+            f'{'Valor del inventario':-<45}${inventory_value:>15,.2f}\n'
+            f'{'inventario/ventas (0.17-0.25)':-<45}{stock_sell_ratio:>15,.2f}\n\n'
+            f'{'-'*60}\n\n'
+            f'{'Datos de ventas'.center(60)}\n'
+            f'{'='*60}\n\n'
+            f'{'Transaccion promedio':-<45}${sell_avg:>15,.2f}\n\n'
+            f'{'mas vendidos':-<30}{top3_text:>30}\n'
+            f'{'='*60}\n\n'
+            )
+        
+        if datetime.date(year_,month_,1) < datetime.date.today().replace(day=1):
+            self.db.montlyR.add_entry((date,report))
+
+        return report

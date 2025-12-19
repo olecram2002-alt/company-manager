@@ -196,7 +196,7 @@ class App:
         self.tree_trans = ttk.Treeview(table_frame, columns=column_names, show='headings')
 
         self.tree_trans.heading('date', text='Fecha')
-        self.tree_trans.heading('product_id', text='Id')
+        self.tree_trans.heading('product_id', text='Id producto')
         self.tree_trans.heading('quantity', text='Cantidad')
         self.tree_trans.heading('price', text='Precio')
         self.tree_trans.heading('type', text='Tipo')
@@ -234,11 +234,11 @@ class App:
         year_lookup = ttk.Combobox(lookup_frame, values=year_options, font=('Arial',20), width=4)
         year_lookup.grid(row=0, column=1, padx=5, pady=5, sticky='e')
 
-        month_options = ['']+[str(n) for n in range(1,13)]
+        month_options = ['']+[f'{n:02}' for n in range(1,13)]
         month_lookup = ttk.Combobox(lookup_frame, values=month_options, font=('Arial',20), width=3)
         month_lookup.grid(row=0, column=2, padx=5, pady=5, sticky='e')
 
-        day_options = ['']+[str(n) for n in range(1,32)]
+        day_options = ['']+[f'{n:02}' for n in range(1,32)]
         day_lookup = ttk.Combobox(lookup_frame, values=day_options, font=('Arial',20), width=3)
         day_lookup.grid(row=0, column=3, padx=5, pady=5, sticky='e')
 
@@ -260,7 +260,22 @@ class App:
 
     def reports(self):
         self.report_frame = tk.Frame(self.con_frame, bg='grey')
+        
+        self.report_frame.grid_columnconfigure(0,weight=0)
+        self.report_frame.grid_columnconfigure(1,weight=1)
 
+        monthly_report_button = tk.Button(self.report_frame,
+                                          text='Reporte mensual', font=('Arial',20),
+                                          #monthly repot call
+                                          command=partial(self.report_popup,'monthly_report'))
+        
+        monthly_report_button.grid(column=0, row=0, padx=40, pady=40, sticky='w')
+
+        monthly_report_label = tk.Label(self.report_frame, font=('Arial',20),
+                                        text='Reporte completo de los movimientos del mes. Incluye, sueldos, ganancia neta, ' \
+                                        'ganancia bruta y  valor actual del inventario',
+                                        justify='left', wraplength=1000)
+        monthly_report_label.grid(column=1, row=0, padx=40, pady=40)
         
 
 #aid app functionalities   
@@ -276,7 +291,7 @@ class App:
         elif menu == 'transaction':
             self.transaction_frame.pack(side='top', fill='both', expand=True)
         elif menu == 'reports':
-            pass
+            self.report_frame.pack(side='top', fill='both', expand=True)
 
     def clear_page(self):
         for widget in self.con_frame.winfo_children():
@@ -337,11 +352,31 @@ class App:
                                  command=partial(self.app_m.add_inventory_entry_button,popup,entry1,entry2,entry3,entry4,entry5,entry6))
         close_button.pack(fill='both', padx=10, pady=10)
 
+    def report_popup(self,report:str):
+        popup = tk.Toplevel(self.root)
+        popup.geometry('200x150')
+
+        frame = tk.Frame(popup, bg='grey')
+        frame.pack(side='top', fill='both', expand=True)
+
+        if report == 'monthly_report':
+            popup.title('Reporte mensual')
+
+            month_entry = GhostEntry(frame, placeholder='YYYY-MM', font=('Arial',20))
+            month_entry.pack(side='top', padx=10, pady=10)
+            func = partial(self.app_m.monthly_report_display, popup, month_entry)
+        
+        done_button = tk.Button(frame,
+                                text='Listo', font=('Arial',20),
+                                command=func)
+        done_button.pack(side='top', pady=10)
+
 class App_manager:
     def __init__(self,database_name,app:App):
         self.db = Database(database_name)
         self.app = app
-
+    
+    #inventory
     def lookup_button(self, product_id:tk.Entry):
         if product_id['fg'] != 'grey':
             id_ = product_id.get()
@@ -427,6 +462,7 @@ class App_manager:
         else:
             return
 
+    #transaction
     def delete_trans_button(self):
         selection = self.app.tree_trans.selection()
 
@@ -504,6 +540,28 @@ class App_manager:
             return
         
         self.app.fill_table(data,self.app.tree_trans)
+
+    #reports
+    def monthly_report_display(self, popup:tk.Toplevel, date_e:tk.Entry):
+        if date_e['fg'] != 'grey':
+            date_ = date_e.get()
+        else:
+            self.app.status_var.set('debe ingresar una fecha')
+            return
+        
+        for widget in popup.winfo_children():
+            widget.destroy()
+
+        popup.geometry('640x1000')
+
+        text=tk.StringVar()
+        report_display = tk.Label(popup, textvariable=text, font=('Consolas', 14), anchor='nw', justify='left', 
+                                  padx=10, pady=10, borderwidth=2)
+        report_display.pack(fill='both', expand=True)
+        
+        report = logic.Report(self.db)
+
+        text.set(report.monthly_report(date_))
 
 #app helper classes
 class GhostEntry(tk.Entry):

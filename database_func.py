@@ -15,6 +15,8 @@ class Database:
 		self.transactions = Table(self.cursor,'transactions')
 		self.montlyR = Table(self.cursor,'montly_reports')
 
+		self.manager = Db_manager(self.cursor)
+
 	def create_tables(self):
 		self.cursor.execute("""CREATE TABLE	IF NOT EXISTS inventory(
 					product_id TEXT,
@@ -36,11 +38,7 @@ class Database:
 		
 		self.cursor.execute("""CREATE TABLE IF NOT EXISTS montly_reports(
 					date TEXT,
-					gross_sales REAL,
-					expenses REAL,
-					net_sales REAL,
-					reveneu REAL,
-					inventory_value REAL
+					content TEXT
 					  )""")
 		
 		self.conn.commit()
@@ -51,6 +49,7 @@ class Database:
 		
 		"""
 		self.conn.commit()
+
 
 class Table:
 	def __init__(self,cursor,table_name:str):
@@ -132,3 +131,21 @@ class Table:
 			self.cursor.execute(f"SELECT * FROM {self.name}")
 			items = self.cursor.fetchall()
 			return items
+	
+class Db_manager:
+	def __init__(self,cursor):
+		self.cursor = cursor
+
+	def monthly_report_join(self, date):
+
+		self.cursor.execute(""" 
+							SELECT 
+					  			t.product_id,
+					  			i.part_name,
+					  			t.quantity,
+					  			(t.price * t.quantity) AS total_price,
+								(i.cost * t.quantity) AS total_cost
+							FROM transactions t JOIN inventory i ON t.product_id = i.product_id
+					  		WHERE t.date LIKE ?""",(f'{date}%',))
+		
+		return self.cursor.fetchall()
