@@ -1,12 +1,22 @@
-import sqlite3
+import sqlite3,os,sys
 
 class Database:
 	"""
 	creates the two tables needed and the entire database
 	"""
 	def __init__(self,db_name:str):
+		#directory location
+		if getattr(sys, 'frozen', False):
+			app_path = os.path.dirname(sys.executable)
 
-		self.conn = sqlite3.connect(db_name)
+		else:
+			app_path = os.path.dirname(os.path.abspath(__file__))
+
+		self.path =app_path
+		db_path = os.path.join(self.path,db_name)
+		
+		#database creation
+		self.conn = sqlite3.connect(db_path)
 		self.cursor = self.conn.cursor()
 
 		self.create_tables()
@@ -49,7 +59,6 @@ class Database:
 		
 		"""
 		self.conn.commit()
-
 
 class Table:
 	def __init__(self,cursor,table_name:str):

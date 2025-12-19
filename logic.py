@@ -1,5 +1,6 @@
 from database_func import Database
-import uuid, datetime
+import uuid, datetime, barcode, os
+from barcode.writer import ImageWriter
 
 class Product:
     def __init__(self, database:Database, product_id:str):
@@ -48,9 +49,13 @@ class Product:
             return 'No se puede eliminar un item si la existencia es mayor a cero'
         self.db.inventory.delete_entry(product_id=self.id)
         self.db.save()
-        return f'Item {self.id} fue eliminado correctamente'
+
+        code = Barcode(self.db, self.id, self.product[0][2], self.product[0][1])
+        message = code.delete_barcode()
+
+        return (f'Item {self.id} fue eliminado' + ',' + message)
     
-    def new_product(self, id:str, model:str, part:str, quantity:int, cost:float, price:float):
+    def new_product(self, id:str, model:str, part:str, quantity:int, cost:float, price:float)->str:
         products = self.db.inventory.fetch_all()
 
         for item in products:
@@ -67,6 +72,11 @@ class Product:
         
         self.db.inventory.add_entry((id,model,part,quantity,cost,price))
         self.db.save()
+
+        code = Barcode(self.db, self.id, part, model)
+        message = code.Get_barcode()
+
+        return (f'item {self.id} fue creado' + ',' + message)
 
 class Transaction:
     def __init__(self, database:Database, product_id:str):
@@ -112,6 +122,13 @@ class Report:
         self.db = database
 
     def monthly_report(self,date:str)->str:
+        #report existence check
+        reports = self.db.montlyR.fetch_all()
+        if len(report) > 1:
+            for date_, text in reports:
+                if date_ == date:
+                    return text
+
         #pre report 
         year_,month_ = date.split('-')
 
@@ -152,8 +169,10 @@ class Report:
         #inventory data
         inventory_value = 0
 
+
         for item in inventory_data:
             inventory_value += item[3]*item[4]
+
 
         stock_sell_ratio = inventory_value / gross_revenue
 
@@ -193,6 +212,41 @@ class Report:
             )
         
         if datetime.date(year_,month_,1) < datetime.date.today().replace(day=1):
-            self.db.montlyR.add_entry((date,report))
+            self.db.montlyR.add_entry((date, inventory_value, report))
+            self.db.save()
 
         return report
+    
+class Barcode:
+    def __init__(self, database:Database,product_id, part:str, model:str):
+        self.path = database.path
+        self.id = product_id
+        self.name = part + '--'+model
+
+        self.code128 = barcode.get_barcode_class('code128')
+        self.barcode_folder = os.path.join(self.path,'Barcodes')
+        self.options = {
+            'font_size': 5,
+            'text_distance': 5,
+            }
+
+        if not os.path.exists(self.barcode_folder):
+            os.makedirs(self.barcode_folder)
+
+    def Get_barcode(self)->str:
+        '''
+        generate barcode and save it into desire folder
+        '''
+        code = self.code128(self.id, writer=ImageWriter())
+        code.save(os.path.join(self.barcode_folder,self.name),options=self.options)
+
+        return 'codigo creado'
+
+    def delete_barcode(self)->str:
+        '''
+        look for barcode and eliminate it from the desire folder 
+        '''
+        name = self.name + '.png'
+        os.remove(os.path.join(self.barcode_folder,name))
+
+        return 'codigo eliminado'

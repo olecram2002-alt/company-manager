@@ -9,7 +9,7 @@ class App:
     def __init__(self,database_name):
         self.app_m = App_manager(database_name,self)
         self.root = tk.Tk()
-        self.root.geometry('1500x1000')
+        self.root.geometry('2000x1000')
         self.root.title('Gestor de empresa')
         self.root.option_add('*TCombobox*Listbox.font', ('Arial',20))
 
@@ -103,7 +103,7 @@ class App:
         self.tree_inv.heading('price', text='Precio')
 
         self.tree_inv.column('product_id', width=100, anchor='center')
-        self.tree_inv.column('model', width=100, anchor='w')
+        self.tree_inv.column('model', width=200, anchor='w')
         self.tree_inv.column('part_name', width=300, anchor='w')
         self.tree_inv.column('quantity', width=50, anchor='center')
         self.tree_inv.column('price', width=50, anchor='center')
@@ -405,10 +405,7 @@ class App_manager:
 
         message = item.new_product(id,model,part,int(quantity),float(cost),float(price))
 
-        if not message:
-            self.app.status_var.set(f'Item {id} fue agregado correctamente')
-        else:
-            self.app.status_var.set(message)
+        self.app.status_var.set(message)
 
         popup.destroy()
         self.app.fill_table(self.db.inventory.fetch_all(), self.app.tree_inv)

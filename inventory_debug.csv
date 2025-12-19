@@ -1,0 +1,188 @@
+﻿id,model,part,quantity,cost,price
+ACA-01,Ford Explorer,Amortiguador capot,100,8.1,16
+ACA-02,Jeep KJ,Amortiguador capot,100,7.03,14
+ACA-03,Jeep WJ,Amortiguador capot,100,5.81,14
+ACA-04,Jeep WK,Amortiguador capot,100,7.98,16
+ACA-05,Jeep WK2,Amortiguador capot,100,11.53,23
+ACO-01,Ford Explorer,Amortiguador compuerta,100,8.1,16
+ACO-02,Jeep WJ,Amortiguador compuerta,100,5.81,14
+ACO-03,Jeep WK,Amortiguador compuerta,100,7.98,16
+AVI-01,Ford Explorer,Amortiguador vidrio,100,8.1,16
+AVI-02,Jeep KJ,Amortiguador vidrio,100,7.6,14
+AVI-03,Jeep WJ,Amortiguador vidrio,100,5.81,14
+AVI-04,Jeep WK,Amortiguador vidrio,100,7.98,16
+BCA-01,Ford Explorer-4.6_4.0,Base de caja ,100,20.3,40
+BCA-02,Jeep WK2,Base de caja ,100,30.38,60
+BMO-01,Ford Explore-4.6,Base de motor,100,20.3,40
+BMO-02,Jeep Wj-4.7,Base de motor,100,17.38,35
+BMO-03,Jeep WK,Base de motor,100,33.07,60
+BMO-04,Jeep WK2,Base de motor,100,33.38,60
+BPA-01,Jeep WK2-M_N,Base de parachoque,100,10.03,20
+BPA-02,Jeep WK2-M_V,Base de parachoque,100,10.03,20
+BDI-01,Jeep WK,Bocina diferencial,100,35.15,70
+BOM-01,Jeep WK2,Bombillo,100,12.25,25
+BBT-01,Jeep WJ,Buje de barra track bar,100,19.67,40
+CTI-01,Hyunday Tucson-2.0,Correa de Tiempo,100,20.66,40
+EAD-01,Ford Explore-3.5,Empacadura de admision,100,19.38,40
+EAD-02,Jeep WJ-4.7,Empacadura de admision,100,12.95,23
+EAD-03,Jeep WK2,Empacadura de admision,100,12.25,25
+ECA-01,Mits Montero,Empacadura de camara,100,8.3,21.5
+ECA-02,Jeep WK2,Empacadura de carter,100,16.44,30
+EME-01,Jeep WK2,Empacadura multiple escape (torni),100,40.5,85
+ETV-01,Kia Sedona,Empacadura tapa valvula,100,20.09,50
+ETV-02,Chevrolet Captiva,Empacadura tapa valvula,100,22.08,46
+ETV-03,Chevrolet Colorado,Empacadura tapa valvula,100,17.5,35
+ETV-04,Chevrolet G Vitara-2.0,Empacadura tapa valvula,100,12.28,25
+ETV-05,Chevrolet G Vitara-2.7,Empacadura tapa valvula,100,15.46,35
+ETV-06, Chevrolet Tahoe-5.3,Empacadura tapa valvula,100,9.8,25
+ETV-07,Dodge Caliber,Empacadura tapa valvula,100,13.6,28
+ETV-08,Ford Escape,Empacadura tapa valvula,100,19.4,39
+ETV-09,Ford Explorer-3.5 (vin 8),Empacadura tapa valvula,100,23.76,55
+ETV-10,Ford Explorer-4.6,Empacadura tapa valvula,100,16.94,35
+ETV-11,Ford Fortaleza-4.2,Empacadura tapa valvula,100,11.64,22
+ETV-12,Ford Fusion-3.0,Empacadura tapa valvula,100,20.48,45
+ETV-13,Ford Triton-5.4,Empacadura tapa valvula,100,16.2,35
+ETV-14,Honda Accord-2.2 f22a,Empacadura tapa valvula,100,13.45,30
+ETV-15,Honda Accord-2.4,Empacadura tapa valvula,100,14.56,28
+ETV-16,Honda Accord-2.2 f22b1,Empacadura tapa valvula,100,13.45,27
+ETV-17,Honda Accord-3.0,Empacadura tapa valvula,100,14.5,30
+ETV-18,Honda Accord-3.5,Empacadura tapa valvula,100,15.24,42
+ETV-19,Honda Civic-1.5,Empacadura tapa valvula,100,13.2,26
+ETV-20,Honda Civic-1.6,Empacadura tapa valvula,100,10.55,22
+ETV-21,Honda Civic-1.7,Empacadura tapa valvula,100,10.55,22
+ETV-22,Honda Civic-1.8,Empacadura tapa valvula,100,9.51,18
+ETV-23,Hyundai Tucson-2.4,Empacadura tapa valvula,100,7.5,15
+ETV-24,Hyundai Tucson-2.0,Empacadura tapa valvula,100,14.75,30
+ETV-25,Jeep Cherokee KJ-3.7,Empacadura tapa valvula,100,22.5,48
+ETV-26,Jeep G Cherokee-4.7,Empacadura tapa valvula,100,15.85,30
+ETV-27,Jeep WK2,Empacadura tapa valvula,100,13.13,28
+ETV-28,Jeep Wrangler-3.6,Empacadura tapa valvula,100,20.7,50
+ETV-29,Kia Sorento-3.3_3.8,Empacadura tapa valvula,100,13.28,26
+ETV-30,Kia Sportage-2.7,Empacadura tapa valvula,100,13.49,28
+ETV-31,Mitsubishi Lancer-2.0,Empacadura tapa valvula,100,11.5,25
+ETV-32,Mitsubishi Montero,Empacadura tapa valvula,100,11.59,27
+ETV-33,Mitsubishi Montero-3.5,Empacadura tapa valvula,100,13.97,28
+ETV-34,Nissan Altima-2.5,Empacadura tapa valvula,100,12.51,24
+ETV-35,Toyota-4.0 ,Empacadura tapa valvula,100,25.5,50
+ETV-36,Toyota-4.5,Empacadura tapa valvula,100,15.08,30
+ETV-37,Toyota Camry-2.2,Empacadura tapa valvula,100,16.8,35
+ETV-38,Toyota Camry-3.0,Empacadura tapa valvula,100,12.28,24
+ETV-39,Toyota Camry-3.0 1MZFE,Empacadura tapa valvula,100,10.85,22
+ETV-40,Toyota Camry-3.5,Empacadura tapa valvula,100,14.83,30
+ETV-41,Toyota Prado-3.4,Empacadura tapa valvula,100,15.38,30
+ETV-42,Toyota Prado-3.4 plemiun,Empacadura tapa valvula,100,18.5,38
+ETV-43,ZNA,Empacadura tapa valvula,100,11.55,22
+ETV-44,Jeep Cherokee KK-3.7,Empacadura tapa valvula,100,17.4,35
+ETV-45,Jeep G Cherokee-4.7 04/07,Empacadura tapa valvula,100,15.5,32
+EAL-01,Chevrolet Aveo,Estopera arbol de leva,100,4.5,10
+EAL-02,Chevrolet Luv Dmax,Estopera arbol de leva,100,5.5,11
+EAL-03,Chevrolet Optra,Estopera arbol de leva,100,5.35,10
+EAL-04,Dodge Neon,Estopera arbol de leva,100,5.5,10
+EAL-05,Ford Fusion-3.0,Estopera arbol de leva,100,10.63,20
+EAL-06,Honda Civic,Estopera arbol de leva,100,5.76,11
+EAL-07,Honda Civic-1.6,Estopera arbol de leva,100,3.8,8
+EAL-08,Hyundai Tucson,Estopera arbol de leva,100,4.8,13
+EAL-09,Kia Rio,Estopera arbol de leva,100,6.34,12
+EAL-10,Kia Sportage-2.7,Estopera arbol de leva,100,3.3,7
+EAL-11,Toyota Prado-3.4,Estopera arbol de leva,100,5,10
+EAL-12,Honda Civic 1.5,Estopera arbol de leva,100,3.8,8
+ECD-01,Toyota Prado-3.4,Estopera c_d,100,4.8,10
+ECD-02,Ford Explorer-3.5_4.6,Estopera c_d,100,9.85,18
+ECD-03,Jeep G Cherokee-3.7_4.7,Estopera c_d,100,12.25,23
+ECD-04,Jeep WK2,Estopera c_d,100,15.67,30
+ECD-05,Kia Rio,Estopera c_d,100,7.5,14
+ECD-06,Kia sportage-2.7,Estopera c_d,100,12.25,22
+ECD-07,Mitsubishi Montero-3.0,Estopera c_d,100,8.67,18
+ECD-08,Toyota 4runner-4.0,Estopera c_d,100,6.78,13
+ECT-01,Chevrolet Aveo,Estopera c_t,100,14.27,28
+ECT-02,Chevrolet Colorado,Estopera c_t,100,18.5,37
+ECT-03,Chevrolet Tahoe-5.3,Estopera c_t,100,22.38,42
+ECT-04,Ford Explorer-3.5,Estopera c_t,100,16.58,35
+ECT-05,Ford Explorer-4.6_5.4,Estopera c_t,100,14.07,28
+ECT-06,Honda Civic-1.6,Estopera c_t,100,11.28,22
+ECT-07,Jeep G Cherokee-3.7_4.7,Estopera c_t,100,13.5,26
+ECT-08,Jeep WK2,Estopera c_t,100,28.5,57
+ECT-09,Mitsubishi Montero-3.0,Estopera c_t,100,10.57,22
+ECT-10,Toyota 4runner-4.0,Estopera c_t,100,14.64,28
+ECO-01,Aveo,Estopera copa tripoide,100,7.03,14
+ECO-02,Ford Explorer-3.5,Estopera copa tripoide,100,8.5,19
+ECO-03,Jeep G Cherokee,Estopera copa tripoide,100,10.8,20
+ECO-04,Toyota 4Runeer,Estopera copa tripoide,100,6.3,12
+ECO-05,Toyota corolla-1,Estopera copa tripoide,100,6.88,12
+ECO-06,Toyota corolla-2,Estopera copa tripoide,100,9.61,18
+EPE-01,Universal,Estopera punta de eje,100,9.5,18
+FCA-01,Ford Explorer-3.5,Faros carello,100,11.97,22
+GVA-01,Chevrolet Tahoe,Gomas de valvula,100,24.3,48
+GVA-02,Ford Explorer-3.5,Gomas de valvula,100,28.56,55
+GVA-03,Ford Explorer-4.6,Gomas de valvula,100,13.25,28
+GVA-04,Jeep KK/KJ-3.7,Gomas de valvula,100,22.2,45
+GVA-05,Jeep WK2,Gomas de valvula,100,16.85,35
+GVA-06,Mitsubishi Montero-3.0,Gomas de valvula,100,14.7,28
+GVA-07,Ford Fusion-3.0,Gomas de valvula,100,13.26,25
+inj-01,Jeep KJ,Injector,100,7.45,16
+KBM-01,Dodge Caliber,Kit base de motor/caja,100,46.8,100
+KCT-01,Chevrolet Aveo,Kit correa de tiempo,100,43.95,80
+KCT-02,Honda Civic-1.6,Kit correa de tiempo,100,29.95,65
+KCT-03,Honda Civic-1.7,Kit correa de tiempo,100,65.8,130
+KCT-04,Hyundai Getz-1.6,Kit correa de tiempo,100,51.26,100
+KCT-05,Hyundai Tucson-2.0,Kit correa de tiempo,100,49.52,100
+KCT-06,Kia rio,Kit correa de tiempo,100,36.8,70
+KCT-07,Kia Sportage-2.7,Kit correa de tiempo,100,129.65,260
+KCT-08,Mitsubishi Montero-3.0,Kit correa de tiempo,100,34.25,70
+KCT-09,Dodge Neon-2.0,Kit correa de tiempo,100,40.07,85
+KTC-01,Chevrolet Captiva,Kit tapa cadena,100,11.85,25
+KTC-02,Jeep G Cherokee-4.7,Kit tapa cadena,100,21.69,45
+LER-01,Ford  explorer-3.5,Luna espejo retrovisor,100,21.67,53
+LER-02,Jeep Wk2,Luna espejo retrovisor,100,15.12,35
+MEC-01,Jeep WK,Mando elevavidrio copiloto,100,17.84,38
+MEC-02,Jeep WK2,Mando elevavidrio copiloto,100,18.71,38
+MEP-01,Jeep  KK,Mando elevavidrio piloto,100,20.01,45
+MEP-02,Jeep WK,Mando elevavidrio piloto,100,21.63,45
+MEP-03,Jeep Wk2,Mando elevavidrio piloto,100,26.4,55
+MDI-01,Chevrolet Tahoe,Manguera de direccion,100,28.3,55
+MDI-02,Ford Exporer,Manguera de direccion,100,35.5,70
+MDI-03,Jeep G Cherokee WJ,Manguera de direccion,100,35.5,80
+MDI-04,Toyota Meru,Manguera de direccion,100,50.56,110
+MAT-01,Jeep-4.7/3.7,Martillo,100,5.5,11
+MRE-01,Jeep WK2,Mica reflectora (derecha),100,10,22
+SEL-01,Jeep WK2,Selenoide MDS,100,42.95,85
+SBF-01,Jeep G Cherokee-4.0,Sello base filtro,100,7.43,23
+SBF-02,Jeep WK2,Sello base filtro aceite,100,8.42,19
+SAL-01,Jeep WK2,Sensor arbol leva,100,14.32,28
+SMA-01,Jeep WK2,Sensor map,100,25.68,52
+SOX-01,Jeep Wk_Wj_WK2_KK_Kj,Sensor oxigeno,100,22.48,45
+SVT-01,Jeep WK2,Sensor VVT,100,21.66,50
+SPF-01,Jeep WK,Switch pedal frenos,100,14.9,29
+TEN-01,Ford Explorer-3.5,Tapa envase radiador,100,9.2,20
+TEN-02,Volkswagen,Tapa envase radiador,100,10.3,20
+TRA-01,Chevrolet Trail Blazer,Tapa radiador,100,7.5,16
+TRA-02,Ford Explorer-4.6,Tapa radiador,100,9.5,20
+TRA-03,Jeep Wk2_Wk_Wj_Kj_KK,Tapa radiador,100,7.38,15
+TRA-04,Universal,Tapa radiador,100,9.5,18
+TRA-05,Universal,Tapa radiador,100,9.56,18
+TRA-06,Dodge Caliber,Tapa radiador,100,8.3,17
+TRA-07,Universal,Tapa radiador baja,100,10.56,18
+TRA-08,Universal,Tapa radiador baja,100,10.56,18
+TAQ-01,Jeep-4.7_3.7,Taquetes,100,2,4
+TCU-01,Chevrolet Luv Dmax,Tensor correa unica,100,33.6,65
+TCU-02,Ford Focus,Tensor correa unica,100,29.57,75
+TCU-03,Kia Sportage-2.7,Tensor correa unica,100,42.41,75
+TER-01,Ford Escape,Termostato,100,14.5,28
+TER-02,Jeep-3.7_4.7,Termostato,100,22.7,46
+TER-03,Jeep WK2,Termostato,100,14.99,35
+TER-04,Dodge Neon,Termostato,100,7.68,14
+TER-05,Chevrolet Tahoe-5.3,Termostato,100,15.5,32
+TER-06,Ford Explorer-4.6,Termostato,100,15.2,30
+TAG-01,Jeep G Cherokee-4.7,Toma agua ,100,11.09,22
+TMU-01,Jeep WK-4.7,Tornillo multiple,100,27.35,70
+TMU-02,Jeep WK2-5.7,Tornillo multiple,100,33.94,80
+VAC-01,Jeep Wk2,Valvula aceite,100,26.71,50
+VAL-01,Ford Fusion,Valvula PCV,100,24.5,50
+VAL-02,Honda Civic ,Valvula PCV,100,7.5,18
+VAL-03,Jeep-4.0,Valvula PCV,100,6.2,12
+VAL-04,Jeep WK2,Valvula PCV,100,12.9,25
+VAL-05,Toyota 4Runner,Valvula PCV,100,5.5,11
+VAL-06,Toyota Corolla New,Valvula PCV,100,5.5,11
+VAL-07,Toyota Corolla Sapito,Valvula PCV,100,2.6,6
+VAL-08,Dodge Ram-5.7,Valvula PCV,100,13.8,28
+VVA-01,Jeep WK2-5.7,Varilla valancin,100,4.3,9
