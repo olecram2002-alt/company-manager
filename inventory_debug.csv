@@ -73,7 +73,7 @@ ETV-41,Toyota Prado-3.4,Empacadura tapa valvula,100,15.38,30
 ETV-42,Toyota Prado-3.4 plemiun,Empacadura tapa valvula,100,18.5,38
 ETV-43,ZNA,Empacadura tapa valvula,100,11.55,22
 ETV-44,Jeep Cherokee KK-3.7,Empacadura tapa valvula,100,17.4,35
-ETV-45,Jeep G Cherokee-4.7 04/07,Empacadura tapa valvula,100,15.5,32
+ETV-45,Jeep G Cherokee-4.7 04_07,Empacadura tapa valvula,100,15.5,32
 EAL-01,Chevrolet Aveo,Estopera arbol de leva,100,4.5,10
 EAL-02,Chevrolet Luv Dmax,Estopera arbol de leva,100,5.5,11
 EAL-03,Chevrolet Optra,Estopera arbol de leva,100,5.35,10
@@ -115,12 +115,12 @@ FCA-01,Ford Explorer-3.5,Faros carello,100,11.97,22
 GVA-01,Chevrolet Tahoe,Gomas de valvula,100,24.3,48
 GVA-02,Ford Explorer-3.5,Gomas de valvula,100,28.56,55
 GVA-03,Ford Explorer-4.6,Gomas de valvula,100,13.25,28
-GVA-04,Jeep KK/KJ-3.7,Gomas de valvula,100,22.2,45
+GVA-04,Jeep KK_KJ-3.7,Gomas de valvula,100,22.2,45
 GVA-05,Jeep WK2,Gomas de valvula,100,16.85,35
 GVA-06,Mitsubishi Montero-3.0,Gomas de valvula,100,14.7,28
 GVA-07,Ford Fusion-3.0,Gomas de valvula,100,13.26,25
 inj-01,Jeep KJ,Injector,100,7.45,16
-KBM-01,Dodge Caliber,Kit base de motor/caja,100,46.8,100
+KBM-01,Dodge Caliber,Kit base de motor_caja,100,46.8,100
 KCT-01,Chevrolet Aveo,Kit correa de tiempo,100,43.95,80
 KCT-02,Honda Civic-1.6,Kit correa de tiempo,100,29.95,65
 KCT-03,Honda Civic-1.7,Kit correa de tiempo,100,65.8,130
@@ -143,7 +143,7 @@ MDI-01,Chevrolet Tahoe,Manguera de direccion,100,28.3,55
 MDI-02,Ford Exporer,Manguera de direccion,100,35.5,70
 MDI-03,Jeep G Cherokee WJ,Manguera de direccion,100,35.5,80
 MDI-04,Toyota Meru,Manguera de direccion,100,50.56,110
-MAT-01,Jeep-4.7/3.7,Martillo,100,5.5,11
+MAT-01,Jeep-4.7_3.7,Martillo,100,5.5,11
 MRE-01,Jeep WK2,Mica reflectora (derecha),100,10,22
 SEL-01,Jeep WK2,Selenoide MDS,100,42.95,85
 SBF-01,Jeep G Cherokee-4.0,Sello base filtro,100,7.43,23

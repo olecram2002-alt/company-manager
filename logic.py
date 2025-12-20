@@ -221,7 +221,7 @@ class Barcode:
     def __init__(self, database:Database,product_id, part:str, model:str):
         self.path = database.path
         self.id = product_id
-        self.name = part + '--'+model
+        self.name = part + '--' + model
 
         self.code128 = barcode.get_barcode_class('code128')
         self.barcode_folder = os.path.join(self.path,'Barcodes')
