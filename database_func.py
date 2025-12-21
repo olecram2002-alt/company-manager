@@ -152,7 +152,7 @@ class Db_manager:
 					  			t.product_id,
 					  			i.part_name,
 					  			t.quantity,
-					  			(t.price * t.quantity) AS total_price,
+					  			t.price,
 								(i.cost * t.quantity) AS total_cost
 							FROM transactions t JOIN inventory i ON t.product_id = i.product_id
 					  		WHERE t.date LIKE ?""",(f'{date}%',))

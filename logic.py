@@ -1,5 +1,5 @@
 from database_func import Database
-import uuid, datetime, barcode, os
+import uuid, datetime, barcode, os, textwrap
 from barcode.writer import ImageWriter
 
 class Product:
@@ -89,9 +89,9 @@ class Transaction:
         price = item.product[0][5]
 
         if '-' in type_:
-            new_price = round(price-price*self.m_tax,2)
+            new_price = round((price-price*self.m_tax)*abs(quantity),2)
         else:
-            new_price = price
+            new_price = price*abs(quantity)
         
         validate, message = item.modify_quantity(quantity)
 
@@ -123,11 +123,13 @@ class Report:
 
     def monthly_report(self,date:str)->str:
         #report existence check
+        '''
         reports = self.db.montlyR.fetch_all()
-        if len(report) > 1:
+        if reports:
             for date_, text in reports:
                 if date_ == date:
                     return text
+                    '''
 
         #pre report 
         year_,month_ = date.split('-')
@@ -211,8 +213,8 @@ class Report:
             f'{'='*60}\n\n'
             )
         
-        if datetime.date(year_,month_,1) < datetime.date.today().replace(day=1):
-            self.db.montlyR.add_entry((date, inventory_value, report))
+        if datetime.date(int(year_),int(month_),1) < datetime.date.today().replace(day=1):
+            self.db.montlyR.add_entry((date, report))
             self.db.save()
 
         return report
