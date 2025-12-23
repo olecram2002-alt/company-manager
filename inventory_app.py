@@ -277,7 +277,6 @@ class App:
                                         justify='left', wraplength=1000)
         monthly_report_label.grid(column=1, row=0, padx=40, pady=40)
         
-
 #aid app functionalities   
     def button_helper1(self, menu):
         self.clear_page()
@@ -364,7 +363,7 @@ class App:
 
             month_entry = GhostEntry(frame, placeholder='YYYY-MM', font=('Arial',20))
             month_entry.pack(side='top', padx=10, pady=10)
-            func = partial(self.app_m.monthly_report_display, popup, month_entry)
+            func = partial(self.app_m.report_display, popup, 'monthly', month_entry)
         
         done_button = tk.Button(frame,
                                 text='Listo', font=('Arial',20),
@@ -466,6 +465,9 @@ class App_manager:
         if not selection:
             self.app.status_var.set('no hay ningun item selecionado')
             return
+        elif len(selection) > 1:
+            self.app.status_var.set('Selecione una transaccion a la vez')
+            return
         
         _ = self.app.tree_trans.item(selection[0])
         item = _['values']
@@ -539,12 +541,16 @@ class App_manager:
         self.app.fill_table(data,self.app.tree_trans)
 
     #reports
-    def monthly_report_display(self, popup:tk.Toplevel, date_e:tk.Entry):
-        if date_e['fg'] != 'grey':
-            date_ = date_e.get()
-        else:
-            self.app.status_var.set('debe ingresar una fecha')
-            return
+    def report_display(self, popup:tk.Toplevel, report_type, date_e:tk.Entry):
+        report = logic.Report(self.db)
+        match report_type:
+            case 'monthly':
+                if date_e['fg'] != 'grey':
+                    date_ = date_e.get()
+                else:
+                    self.app.status_var.set('debe ingresar una fecha')
+                    return
+                func = partial(report.monthly_report,date_)
         
         for widget in popup.winfo_children():
             widget.destroy()
@@ -555,10 +561,12 @@ class App_manager:
         report_display = tk.Label(popup, textvariable=text, font=('Consolas', 14), anchor='nw', justify='left', 
                                   padx=10, pady=10, borderwidth=2)
         report_display.pack(fill='both', expand=True)
-        
-        report = logic.Report(self.db)
 
-        text.set(report.monthly_report(date_))
+        report_text, check = func()
+
+        text.set(report_text)
+
+        self.app.status_var.set(check)
 
 #app helper classes
 class GhostEntry(tk.Entry):

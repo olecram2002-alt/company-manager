@@ -117,19 +117,21 @@ class Transaction:
         self.db.transactions.delete_entry(transaction_id=trans_id)
         self.db.save()
 
+        return 'Transacion eliminada'
+
 class Report:
     def __init__(self,database:Database):
         self.db = database
 
     def monthly_report(self,date:str)->str:
         #report existence check
-        '''
+        
         reports = self.db.montlyR.fetch_all()
         if reports:
             for date_, text in reports:
                 if date_ == date:
-                    return text
-                    '''
+                    formated_text = text.replace('\\n','\n')
+                    return formated_text, 'Reporte emitido desde la base de datos'
 
         #pre report 
         year_,month_ = date.split('-')
@@ -183,8 +185,8 @@ class Report:
 
         sorted_category = sorted(category_dict.items(), key=lambda item: item[1], reverse=True)
 
-        top3 = [item[0] for item in sorted_category[:3]]
-        top3_text = ','.join(top3)
+        top3 = [f'{item[0]:>60}' for item in sorted_category[:3]]
+        top3_text = '\n'.join(top3)
 
         report = (
             f'{'Datos del mes'.center(60)}\n'
@@ -199,17 +201,17 @@ class Report:
             f'{'Marcelo':-<45}${marcelo:>15,.2f}\n'
             f'{'Carlos':-<45}${carlos:>15,.2f}\n'
             f'{'Antonio':-<45}${antonio:>15,.2f}\n\n'
-            f'{'margen de ganancia':-<45}%{payroll_profit_marging:>15,.0f}\n\n'
+            f'{'Margen de ganancia':-<45}%{payroll_profit_marging:>15,.0f}\n\n'
             f'{'-'*60}\n\n'
             f'{'Inventario'.center(60)}\n'
             f'{'='*60}\n\n'
             f'{'Valor del inventario':-<45}${inventory_value:>15,.2f}\n'
-            f'{'inventario/ventas (0.17-0.25)':-<45}{stock_sell_ratio:>15,.2f}\n\n'
+            f'{'Inventario/ventas (0.17-0.25)':-<45}{stock_sell_ratio:>15,.2f}\n\n'
             f'{'-'*60}\n\n'
             f'{'Datos de ventas'.center(60)}\n'
             f'{'='*60}\n\n'
             f'{'Transaccion promedio':-<45}${sell_avg:>15,.2f}\n\n'
-            f'{'mas vendidos':-<30}{top3_text:>30}\n'
+            f'{'Mas vendidos':-<45}\n{top3_text}\n'
             f'{'='*60}\n\n'
             )
         
@@ -217,7 +219,7 @@ class Report:
             self.db.montlyR.add_entry((date, report))
             self.db.save()
 
-        return report
+        return report, 'Reporte emitido con daots actuales'
     
 class Barcode:
     def __init__(self, database:Database,product_id, part:str, model:str):
