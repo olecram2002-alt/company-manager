@@ -1,5 +1,5 @@
 from database_func import Database
-import uuid, datetime, barcode, os, textwrap
+import uuid, datetime, barcode, os
 from barcode.writer import ImageWriter
 
 class Product:
@@ -8,13 +8,23 @@ class Product:
         object that manage each individual rule for the product in inventory
         
         :param database: Database object
+        :type database: Database
         :param product_id: id of the product
+        :type product_id: str
         """
         self.db = database
         self.id = product_id
         self.product = self.db.inventory.fetch_product(self.id)
 
     def modify_quantity(self,quantity:int)->tuple:
+        '''
+        modify the quantity of an entry in inventory table
+
+        :param quantity: quantity that will be added or removed
+        :type quantity: int
+        :return: a boolean indicating if the operation was made succesfully, and amessage 
+        :rtype: tuple
+        '''
         new_quantity = self.product[0][3] + quantity
 
         if new_quantity < 0:
@@ -26,6 +36,13 @@ class Product:
             return (True,'')
         
     def modify(self,**kwargs)->str:
+        '''
+        modify the price or cost of a product in the inventory table
+
+        :param kwargs: new cost or new price as cost= or preice=
+        :return: a meesage depending on the succes or fail of the modification
+        :rtype: str
+        '''
 
         for key, value in kwargs.items():
             if key == 'price': sp_key = 'precio'
@@ -43,6 +60,13 @@ class Product:
         return f'Item {self.id} fue modificado exitosamente'    
 
     def delete(self)->str:
+        '''
+        delate an entry in the inventory table
+        
+        :param self: Description
+        :return: a meesage depending on the succes or fail of the delete
+        :rtype: str
+        '''
         quantity = self.product[0][3]
 
         if quantity != 0:
@@ -56,6 +80,24 @@ class Product:
         return (f'Item {self.id} fue eliminado' + ',' + message)
     
     def new_product(self, id:str, model:str, part:str, quantity:int, cost:float, price:float)->str:
+        '''
+        add an entry to the inventory table
+
+        :param id: id 
+        :type id: str
+        :param model: car model
+        :type model: str
+        :param part: part
+        :type part: str
+        :param quantity: quantity
+        :type quantity: int
+        :param cost: cost
+        :type cost: float
+        :param price: price
+        :type price: float
+        :return: a meesage depending on the succes or fail of the adtion
+        :rtype: str
+        '''
         products = self.db.inventory.fetch_all()
 
         for item in products:
@@ -80,11 +122,31 @@ class Product:
 
 class Transaction:
     def __init__(self, database:Database, product_id:str):
+        '''
+        objects that manages the rules for transactions
+
+        :param database: database
+        :type database: Database
+        :param product_id: id
+        :type product_id: str
+        '''
         self.db = database
         self.id = product_id
         self.m_tax = 0.11
 
     def new_transaction(self, quantity:int, date:str, type_:str)->str:
+        '''
+        add a new transaction to the transaction table, only if there is enought inventory
+
+        :param quantity: quantity
+        :type quantity: int
+        :param date: date in format yyyy/mm/dd
+        :type date: str
+        :param type_: venta-m, venta or compra
+        :type type_: str
+        :return: a meesage depending on the succes or fail of the addtion
+        :rtype: str
+        '''
         item = Product(self.db,self.id)
         price = item.product[0][5]
 
@@ -105,6 +167,18 @@ class Transaction:
         return 'Transaccion agregada exitosamente'
             
     def delete(self, trans_id:str, quantity:int, type_:str)->str:
+        '''
+        delate a transaction and return item quantity to the inventory
+
+        :param trans_id: id
+        :type trans_id: str
+        :param quantity: quantity
+        :type quantity: int
+        :param type_: venta-m, venta or compra
+        :type type_: str
+        :return: a meesage depending on the succes or fail of the delete
+        :rtype: str
+        '''
         if 'Venta' in type_:
             new_quantity = int(quantity)
         if 'Compra' in type_:
@@ -121,9 +195,23 @@ class Transaction:
 
 class Report:
     def __init__(self,database:Database):
+        '''
+        objetcs that manages all the rules for reports
+
+        :param database: database
+        :type database: Database
+        '''
         self.db = database
 
-    def monthly_report(self,date:str)->str:
+    def monthly_report(self,date:str)->tuple:
+        '''
+        generate a full monthly report with revenew, gross and net sales, salaries, inventory value, top 3 products sold 
+
+        :param date: date in format yyyy/mm/dd
+        :type date: str
+        :return: a formated report ready to print, and a message to display in the status_var
+        :rtype: tuple
+        '''
         #report existence check
         
         reports = self.db.montlyR.fetch_all()
@@ -140,7 +228,7 @@ class Report:
         inventory_data = self.db.inventory.fetch_all()
 
         if len(transaction_data) < 1:
-            return f'No hay ninguna transaccion para el {month_} del {year_} \nno se puede hacer un reporte'
+            return None, f'No hay ninguna transaccion para el {month_} del {year_} \nno se puede hacer un reporte'
         
         category_dict = {}
         
@@ -219,10 +307,62 @@ class Report:
             self.db.montlyR.add_entry((date, report))
             self.db.save()
 
-        return report, 'Reporte emitido con daots actuales'
+        return report, 'Reporte emitido con datos actuales'
     
+    def dead_stock_report(self)->tuple:
+        '''
+        report for that shows all the products that havent been sold in the last four months
+
+        :return: a formated report ready to print, and a message to display in the status_var
+        :rtype: tuple
+        '''
+        transactions = self.db.manager.dead_stock_fetch()
+        inventory = self.db.inventory.fetch_all()
+        transactions_dict = {}
+
+        for item in inventory:
+            if item[3] == 0:
+                continue
+            for transaction in transactions:
+                if transaction[2] == 'Compra':
+                    continue
+                elif item[0] == transaction[0]:
+                    transactions_dict[item[0]] = transaction[1]
+                    break
+                else:
+                    transactions_dict[f'{item[0]}:{item[1]},{item[2]}'] = 'No transactions'
+
+        dead_stock_list = []
+
+        for key,value in transactions_dict.items():
+            if value != 'No transactions':
+                continue
+            else:
+                dead_stock_list.append(key)
+
+        text = '\n'.join(dead_stock_list)
+
+        report = (
+            f'{'Reporte de inventario muerto'.center(60)}\n'
+            f'{'='*60}\n\n'
+            f'{text}'
+        )
+        return report,None
+
 class Barcode:
-    def __init__(self, database:Database,product_id, part:str, model:str):
+    def __init__(self, database:Database, product_id:str, part:str, model:str):
+        '''
+        object that handles all the barcode logic
+
+        :param database: database
+        :type database: Database
+        :param product_id: id
+        :tyope product_id: str
+        :param part: part
+        :type part: str
+        :param model: car model
+        :type model: str
+        '''
         self.path = database.path
         self.id = product_id
         self.name = part + '--' + model

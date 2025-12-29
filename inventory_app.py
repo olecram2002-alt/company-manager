@@ -276,6 +276,20 @@ class App:
                                         'ganancia bruta y  valor actual del inventario',
                                         justify='left', wraplength=1000)
         monthly_report_label.grid(column=1, row=0, padx=40, pady=40)
+
+        dead_stock_report_button = tk.Button(self.report_frame,
+                                             text='Inventario muerto', font=('Arial',20),
+                                             #dead stock func call
+                                             command=partial(self.report_popup,'dead stock'))
+        
+        dead_stock_report_button.grid(column=0, row=1, padx=40, pady=40, sticky='w')
+
+        dead_stock_label = tk.Label(self.report_frame, font=('Arial',20),
+                                    text='Devuelve todos los objetos en el inventario'\
+                                    ' que llevan mas de 3 meses sin ser vendidos',
+                                    justify='left', wraplength=1000)
+        
+        dead_stock_label.grid(column=1, row=1, padx=40, pady=40)
         
 #aid app functionalities   
     def button_helper1(self, menu):
@@ -358,17 +372,23 @@ class App:
         frame = tk.Frame(popup, bg='grey')
         frame.pack(side='top', fill='both', expand=True)
 
-        if report == 'monthly_report':
-            popup.title('Reporte mensual')
+        match report:
 
-            month_entry = GhostEntry(frame, placeholder='YYYY-MM', font=('Arial',20))
-            month_entry.pack(side='top', padx=10, pady=10)
-            func = partial(self.app_m.report_display, popup, 'monthly', month_entry)
-        
-        done_button = tk.Button(frame,
-                                text='Listo', font=('Arial',20),
-                                command=func)
-        done_button.pack(side='top', pady=10)
+            case 'monthly_report':
+                popup.title('Reporte mensual')
+
+                month_entry = GhostEntry(frame, placeholder='YYYY-MM', font=('Arial',20))
+                month_entry.pack(side='top', padx=10, pady=10)
+                func = partial(self.app_m.report_display, popup, 'monthly', month_entry)
+            
+                done_button = tk.Button(frame,
+                                        text='Listo', font=('Arial',20),
+                                        command=func)
+                done_button.pack(side='top', pady=10)
+
+            case 'dead stock':
+                popup.title('Inventario muerto')
+                self.app_m.report_display(popup, 'dead stock',None)
 
 class App_manager:
     def __init__(self,database_name,app:App):
@@ -551,6 +571,9 @@ class App_manager:
                     self.app.status_var.set('debe ingresar una fecha')
                     return
                 func = partial(report.monthly_report,date_)
+            
+            case 'dead stock':
+                func = partial(report.dead_stock_report)
         
         for widget in popup.winfo_children():
             widget.destroy()

@@ -1,10 +1,13 @@
 import sqlite3,os,sys
 
 class Database:
-	"""
-	creates the two tables needed and the entire database
-	"""
 	def __init__(self,db_name:str):
+		'''
+		contains all the logic for the database including the instance of the manager class
+
+		:param db_name: Name of the data base 
+		:type db_name: str
+		'''
 		#directory location
 		if getattr(sys, 'frozen', False):
 			app_path = os.path.dirname(sys.executable)
@@ -28,6 +31,9 @@ class Database:
 		self.manager = Db_manager(self.cursor)
 
 	def create_tables(self):
+		'''
+		creates the tables for the database, tnventory, transactions, montly_reports
+		'''
 		self.cursor.execute("""CREATE TABLE	IF NOT EXISTS inventory(
 					product_id TEXT,
 					model TEXT,
@@ -62,6 +68,13 @@ class Database:
 
 class Table:
 	def __init__(self,cursor,table_name:str):
+		'''
+		contains the logic for a table in the database, multiplke fetching options, and modify add or eliminate information in the table
+		
+		:param cursor: curso from sql3
+		:param table_name: name of the table 
+		:type table_name: str
+		'''
 		self.cursor = cursor
 		self.name = table_name
 
@@ -111,11 +124,26 @@ class Table:
 			print(f'this function does not apply to {self.name}.db')
 
 	def fetch_product(self, product_id:str)->tuple:
+		'''
+		fecth product based on a product id
+		
+		:param product_id: id of the product
+		:type product_id: str
+		:return:information of the product from the table
+		:rtype: tuple
+		'''
 		self.cursor.execute(f"SELECT * FROM {self.name} WHERE product_id = '{product_id}'")
 		item = self.cursor.fetchall()
 		return item
 	
 	def fetch_parameter(self, **kwargs)->list:
+		'''
+		fetch information from a table with the given parameters
+		
+		:param kwargs: year, month, day, item id, model, part, type, quantity
+		:return: a list of tuples containing the information of the matching entry on the table for the given parameters
+		:rtype: list
+		'''
 		values = []
 		parameters = []
 
@@ -137,15 +165,35 @@ class Table:
 		return items
 
 	def fetch_all(self)->list:
+			'''
+			fetch the entire table 
+			
+			:param self: Description
+			:return: a list of tuples
+			:rtype: list
+			'''
 			self.cursor.execute(f"SELECT * FROM {self.name}")
 			items = self.cursor.fetchall()
 			return items
 	
 class Db_manager:
 	def __init__(self,cursor):
+		'''
+		functionality specifally for reports
+		
+		:param cursor: cursor
+		'''
 		self.cursor = cursor
 
-	def monthly_report_join(self, date):
+	def monthly_report_join(self, date:str)->list:
+		'''
+		join transaction and inventory table to fetch information more precisly
+		
+		:param date: date 
+		:type date: str
+		:return: a list of tuples with all the matching items
+		:rtype: list
+		'''
 
 		self.cursor.execute(""" 
 							SELECT 
@@ -156,5 +204,23 @@ class Db_manager:
 								(i.cost * t.quantity) AS total_cost
 							FROM transactions t JOIN inventory i ON t.product_id = i.product_id
 					  		WHERE t.date LIKE ?""",(f'{date}%',))
+		
+		return self.cursor.fetchall()
+	
+	def dead_stock_fetch(self)->list:
+		'''
+		fetch all the items from transation table in the last tree months
+		
+		:return: a list of tuples with the matching items
+		:rtype: list
+		'''
+		
+		self.cursor.execute("""
+							SELECT
+					  			product_id,
+					  			transaction_id,
+					  			type
+					  		FROM transactions
+					  		WHERE date >= date('now', 'start of month', '-3 month')""")
 		
 		return self.cursor.fetchall()
